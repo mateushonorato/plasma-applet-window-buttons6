@@ -44,6 +44,8 @@ Item {
     property Item lastBorderlessTaskItem: null
     property Item shownTaskItem: null
     property Item targetTaskItem: null
+    property var knownDecoratedApps: ({})
+    property var knownCsdApps: ({})
 
     function isAppIgnored(appId, appName) {
         if (!ignoredClassesList || ignoredClassesList.length === 0)
@@ -326,12 +328,31 @@ Item {
                     if (!isIgnored)
                         return ;
 
-                    if (!isMaximized && !hasNoBorder)
+                    if (!isMaximized && !hasNoBorder) {
                         wasDecoratedWhenUnmaximized = true;
+                        if (appId)
+                            plasmaTasksItem.knownDecoratedApps[appId] = true;
+                        if (appName)
+                            plasmaTasksItem.knownDecoratedApps[appName] = true;
+                    } else if (!isMaximized && hasNoBorder) {
+                        if (appId)
+                            plasmaTasksItem.knownCsdApps[appId] = true;
+                        if (appName)
+                            plasmaTasksItem.knownCsdApps[appName] = true;
+                    }
+
+                    if (isMaximized && !wasDecoratedWhenUnmaximized) {
+                        var isKnownDecorated = (appId && plasmaTasksItem.knownDecoratedApps[appId]) || (appName && plasmaTasksItem.knownDecoratedApps[appName]);
+                        var isKnownCsd = (appId && plasmaTasksItem.knownCsdApps[appId]) || (appName && plasmaTasksItem.knownCsdApps[appName]);
+                        if (isKnownDecorated) {
+                            wasDecoratedWhenUnmaximized = true;
+                        } else if (!isKnownCsd) {
+                            wasDecoratedWhenUnmaximized = true;
+                        }
+                    }
 
                     if (isMaximized && hasNoBorder && wasDecoratedWhenUnmaximized && CanSetNoBorder)
                         tasksModel.requestToggleNoBorder(modelIndex());
-
                 }
 
                 function modelIndex() {
