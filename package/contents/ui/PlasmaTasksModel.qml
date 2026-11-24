@@ -274,7 +274,7 @@ Item {
 
         sortMode: TaskManager.TasksModel.SortVirtualDesktop
         groupMode: TaskManager.TasksModel.GroupDisabled
-        screenGeometry: root.screenGeometry
+        screenGeometry: plasmoid.screenGeometry
         activity: activityInfo.currentActivity
         virtualDesktop: virtualDesktopInfo.currentDesktop
         filterByScreen: plasmaTasksItem.filterByScreen
