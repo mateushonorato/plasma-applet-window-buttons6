@@ -38,14 +38,15 @@ KCM.SimpleKCM {
             plasmoid.configuration.borderlessMaximizedWindows = kwinConfig.borderlessMaximizedWindows;
         }
     }
-    // Signal is fired when the user clicks on the save or apply button in the config page.
-    Plasmoid.configuration.onValueChanged: {
-        // Only safe KWin Config if value changed.
-        // Saving to KWin requires reloading KWin config, which is expensive and should be avoided.
+    function saveConfig() {
         if (root.borderlessMaximizedWindows !== root.initialBorderlessMaximizedWindowsValue) {
             root.initialBorderlessMaximizedWindowsValue = root.borderlessMaximizedWindows;
             kwinConfig.borderlessMaximizedWindows = borderlessMaximizedWindows;
         }
+    }
+
+    function save() {
+        saveConfig();
     }
 
     AppletDecoration.KWinConfig {
