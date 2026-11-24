@@ -64,13 +64,15 @@ Item {
                 continue;
             }
             if (pattern.length >= 2 && pattern.startsWith("/") && pattern.endsWith("/")) {
-                try {
-                    var regexStr = pattern.slice(1, -1);
-                    var regex = new RegExp(regexStr, "i");
-                    if (regex.test(id) || regex.test(name))
-                        return true;
+                var regexStr = pattern.slice(1, -1);
+                if (regexStr.length > 0) {
+                    try {
+                        var regex = new RegExp(regexStr, "i");
+                        if (regex.test(id) || regex.test(name))
+                            return true;
 
-                } catch (e) {
+                    } catch (e) {
+                    }
                 }
                 continue;
             }
