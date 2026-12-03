@@ -70,6 +70,24 @@ assert.match(
 
 assert.match(
   tasksQml,
+  /task\.stackingOrder\s*!==\s*currentBest\.stackingOrder[\s\S]*task\.lastActivated\s*>\s*currentBest\.lastActivated/,
+  'isBetterTask() must prefer KWin stackingOrder over lastActivated when both candidates are unfocused'
+);
+
+assert.match(
+  tasksQml,
+  /tasksModel\.data\(modelIndex\(\),\s*TaskManager\.AbstractTasksModel\.LastActivated\)/,
+  'task delegates must query tasksModel.data(LastActivated) directly because WaylandTasksModel omits LastActivated from dataChanged roles'
+);
+
+assert.match(
+  tasksQml,
+  /readonly property int stackingOrder:\s*typeof StackingOrder === "number"\s*\?\s*StackingOrder\s*:\s*-1/,
+  'task delegates must preserve stackingOrder 0 and fall back invalid stackingOrder to -1'
+);
+
+assert.match(
+  tasksQml,
   /function topmostMaximizedTaskItem\(\)/,
   'PlasmaTasksModel.qml must implement topmostMaximizedTaskItem() for occlusion detection'
 );
@@ -500,9 +518,9 @@ function isBetterTask(task, currentBest) {
   if (!task.isActive && currentBest.isActive) return false;
   if (task.isKeepAbove && !currentBest.isKeepAbove) return true;
   if (!task.isKeepAbove && currentBest.isKeepAbove) return false;
-  if (task.lastActivated !== currentBest.lastActivated)
-    return task.lastActivated > currentBest.lastActivated;
-  return task.stackingOrder > currentBest.stackingOrder;
+  if (task.stackingOrder !== currentBest.stackingOrder)
+    return task.stackingOrder > currentBest.stackingOrder;
+  return task.lastActivated > currentBest.lastActivated;
 }
 
 function bestTask(tasks, predicate) {
@@ -885,6 +903,28 @@ const konsoleMaximizedIgnored = {
   ];
   const sSameScreenIgnoredActive = simulateWindowState(screen1IgnoredActiveOverDolphin, 'ActiveWindow', false, true);
   assert.equal(sSameScreenIgnoredActive.mustHide, true, 'perScreenActive must not override hiding when an ignored window on the same screen is active');
+}
+
+// Scenario H: Unfocused ignored maximized window in front of covered maximized SSD window
+// Regression: when focus moves to Screen 2 (e.g. interacting with Screen 2's applet),
+// neither window on Screen 1 is active and LastActivated may be 0/stale on Wayland.
+// StackingOrder must still identify the frontmost maximized ignored window as covering.
+{
+  const tasks = [
+    { ...dolphinMaximized, id: 'konsole-behind', isActive: false, lastActivated: 2000, stackingOrder: 10 },
+    { ...konsoleMaximizedIgnored, id: 'antigravity-front', isActive: false, lastActivated: 0, stackingOrder: 20 },
+  ];
+
+  const sMax = simulateWindowState(tasks, 'MaximizedWindowExists', false, true);
+  assert.equal(sMax.target, null, 'front ignored maximized window must keep Screen 1 target suppressed when focus leaves Screen 1');
+  assert.equal(sMax.mustHide, true, 'Screen 1 must stay hidden instead of exposing the covered window buttons');
+  assert.equal(sMax.isButtonsDisabled, true);
+
+  // Tie-breaker when stackingOrder is equal (e.g. -1 before stacking info arrives)
+  const tiedBehind = { ...dolphinMaximized, id: 'tied-behind', isActive: false, stackingOrder: -1, lastActivated: 100 };
+  const tiedFront = { ...konsoleMaximizedIgnored, id: 'tied-front', isActive: false, stackingOrder: -1, lastActivated: 200 };
+  assert.equal(bestTask([tiedBehind, tiedFront], t => t.isMaximized).id, 'tied-front',
+    'lastActivated breaks stackingOrder ties reliably');
 }
 
 console.log('windowbuttons state contract ok');
