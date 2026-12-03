@@ -14,6 +14,7 @@
 
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 
 SchemesModel::SchemesModel(QObject *parent) : QAbstractListModel(parent)
 {
@@ -43,7 +44,7 @@ QVariant SchemesModel::data(const QModelIndex &index, int role) const
             case Qt::UserRole + 5:
                 return backgroundOf(0);
             case Qt::UserRole + 6:
-                return QVariant();
+                return QColor(Qt::transparent);
             default:
                 return QVariant();
         }
@@ -59,7 +60,7 @@ QVariant SchemesModel::data(const QModelIndex &index, int role) const
             case Qt::UserRole + 5:
                 return QColor(Qt::transparent);
             case Qt::UserRole + 6:
-                return QVariant();
+                return QColor(Qt::transparent);
             default:
                 return QVariant();
         }
@@ -132,13 +133,17 @@ void SchemesModel::initSchemes()
     qDeleteAll(m_schemes);
     m_schemes.clear();
 
+    QStringList registeredSchemes;
+
     QString currentSchemePath = SchemeColors::possibleSchemeFile("kdeglobals");
-    insertSchemeInList(currentSchemePath);
+    if (!currentSchemePath.isEmpty() && QFileInfo(currentSchemePath).exists())
+    {
+        insertSchemeInList(currentSchemePath);
+        registeredSchemes << QFileInfo(currentSchemePath).fileName();
+    }
     m_defaultSchemeFile = currentSchemePath;
 
     QStringList standardPaths = standardPathsFor("color-schemes");
-
-    QStringList registeredSchemes;
 
     for (auto path : standardPaths)
     {
