@@ -99,6 +99,54 @@ assert.match(
   'target priority must strictly order: active borderless -> maximized borderless -> best shown borderless'
 );
 
+// Multi-screen & explicit property wiring:
+// In Plasma 6 / KF6, Plasma::Applet (`plasmoid`) no longer provides `screenGeometry`
+// (`screenGeometry` belongs to PlasmoidItem `root`, or `containment.screenGeometry`).
+// Binding `TasksModel.screenGeometry` to `plasmoid.screenGeometry` assigns `[undefined]`,
+// which silently disables TaskFilterProxyModel's `filterByScreen`.
+assert.doesNotMatch(
+  tasksQml,
+  /screenGeometry:\s*plasmoid\.screenGeometry/,
+  'PlasmaTasksModel.qml must not bind TasksModel.screenGeometry to undefined plasmoid.screenGeometry'
+);
+
+assert.doesNotMatch(
+  tasksQml,
+  /\broot\.(screenGeometry|perScreenActive)\b/,
+  'PlasmaTasksModel.qml must declare screenGeometry and perScreenActive explicitly instead of relying on unqualified root lookup'
+);
+
+assert.match(
+  tasksQml,
+  /property rect screenGeometry:/,
+  'PlasmaTasksModel.qml must declare an explicit rect screenGeometry property'
+);
+
+assert.match(
+  tasksQml,
+  /screenGeometry:\s*plasmaTasksItem\.screenGeometry/,
+  'TasksModel must bind screenGeometry to plasmaTasksItem.screenGeometry'
+);
+
+assert.match(
+  mainQml,
+  /PlasmaTasksModel\s*\{[\s\S]*filterByScreen:\s*plasmoid\.configuration\.filterByScreen[\s\S]*perScreenActive:\s*root\.perScreenActive[\s\S]*screenGeometry:\s*root\.screenGeometry[\s\S]*\}/,
+  'main.qml must explicitly pass filterByScreen, perScreenActive, and root.screenGeometry to PlasmaTasksModel'
+);
+
+assert.match(
+  mainQml,
+  /readonly property Item lastActiveTaskItem:\s*windowInfoLoader\.item\s*\?\s*windowInfoLoader\.item\.lastActiveTaskItem\s*:\s*null/,
+  'main.qml must guard windowInfoLoader.item before reading lastActiveTaskItem'
+);
+
+const existsWindowActiveExpr = getBoolPropertyExpression(tasksQml, 'existsWindowActive');
+assert.match(
+  existsWindowActiveExpr,
+  /perScreenActive\s*&&\s*targetTaskItem\s*&&\s*!rawActiveTaskItem/,
+  'existsWindowActive must support perScreenActive cross-screen focus without exposing ignored same-screen active windows'
+);
+
 // Cross-screen focus: when a window on another screen gets focus, the local screen's
 // target must remain valid and must not trigger focusOutsideTaskModel.
 function getBoolPropertyExpression(source, name) {
@@ -679,7 +727,7 @@ assert.deepEqual(desiredState({
 
 // --- Section 8: Exhaustive 4x5 Visibility & Occlusion Truth Table ---
 
-function simulateWindowState(tasks, visibility, alwaysVisible = false) {
+function simulateWindowState(tasks, visibility, alwaysVisible = false, perScreenActive = false) {
   const topMax = bestTask(tasks, task => task.isMaximized);
   let target = null;
 
@@ -706,7 +754,7 @@ function simulateWindowState(tasks, visibility, alwaysVisible = false) {
 
   const rawActive = tasks.find(task => task.isActive) || null;
   const activeTask = tasks.find(task => task.isActive && !task.isIgnored) || null;
-  const existsWindowActive = !!activeTask;
+  const existsWindowActive = !!activeTask || (perScreenActive && !!target && !rawActive);
   const existsWindowShown = !!bestTask(tasks, task => !task.isIgnored);
   const existsMaximizedWindow = !!bestTask(tasks, task => task.isMaximized && !task.isIgnored);
   const isBorderless = target ? target.hasNoBorder : false;
@@ -874,6 +922,37 @@ const konsoleMaximizedIgnored = {
   const sShown = simulateWindowState(tasks, 'ShownWindowExists');
   assert.equal(sShown.mustHide, false);
   assert.equal(sShown.target.id, 'dolphin');
+}
+
+// Scenario G: Multi-screen isolation & perScreenActive when focus moves to Screen 2
+{
+  // Screen 1 has an unfocused local borderless maximized window (Dolphin);
+  // Screen 2's active maximized window is excluded by filterByScreen.
+  const screen1TasksWithLocalMax = [
+    { ...dolphinMaximized, isActive: false },
+  ];
+  const sActivePerScreenOff = simulateWindowState(screen1TasksWithLocalMax, 'ActiveWindow', false, false);
+  assert.equal(sActivePerScreenOff.mustHide, true, 'ActiveWindow with perScreenActive off hides when focus moves to Screen 2');
+
+  const sActivePerScreenOn = simulateWindowState(screen1TasksWithLocalMax, 'ActiveWindow', false, true);
+  assert.equal(sActivePerScreenOn.mustHide, false, 'ActiveWindow with perScreenActive on keeps local Screen 1 target visible when focus moves to Screen 2');
+  assert.equal(sActivePerScreenOn.target.id, 'dolphin');
+
+  // Screen 1 has only an ignored window (no maximized tracked target) while Screen 2's window is excluded:
+  const screen1OnlyIgnored = [
+    { ...konsoleFloatingIgnored, isActive: false },
+  ];
+  const sScreen1EmptyPerScreenOn = simulateWindowState(screen1OnlyIgnored, 'MaximizedWindowExists', false, true);
+  assert.equal(sScreen1EmptyPerScreenOn.mustHide, true, 'Screen 1 stays hidden when it has no tracked target regardless of Screen 2');
+  assert.equal(sScreen1EmptyPerScreenOn.target, null);
+
+  // Even with perScreenActive on, an active ignored window on the same screen hides ActiveWindow mode:
+  const screen1IgnoredActiveOverDolphin = [
+    { ...dolphinMaximized, isActive: false },
+    { ...konsoleFloatingIgnored, isActive: true },
+  ];
+  const sSameScreenIgnoredActive = simulateWindowState(screen1IgnoredActiveOverDolphin, 'ActiveWindow', false, true);
+  assert.equal(sSameScreenIgnoredActive.mustHide, true, 'perScreenActive must not override hiding when an ignored window on the same screen is active');
 }
 
 console.log('windowbuttons state contract ok');
