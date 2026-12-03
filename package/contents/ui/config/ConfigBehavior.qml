@@ -39,14 +39,11 @@ KCM.SimpleKCM {
         }
     }
     function saveConfig() {
+        // Only save KWin config if value changed, because applying it reloads KWin.
         if (root.borderlessMaximizedWindows !== root.initialBorderlessMaximizedWindowsValue) {
             root.initialBorderlessMaximizedWindowsValue = root.borderlessMaximizedWindows;
-            kwinConfig.borderlessMaximizedWindows = borderlessMaximizedWindows;
+            kwinConfig.borderlessMaximizedWindows = root.borderlessMaximizedWindows;
         }
-    }
-
-    function save() {
-        saveConfig();
     }
 
     AppletDecoration.KWinConfig {
