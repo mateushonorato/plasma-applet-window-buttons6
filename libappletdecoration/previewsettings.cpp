@@ -191,7 +191,10 @@ void PreviewSettings::setBorderSizesIndex(int index)
 
     m_borderSize = index;
     emit borderSizesIndexChanged(index);
-    emit decorationSettings()->borderSizeChanged(borderSize());
+    if (decorationSettings())
+    {
+        emit decorationSettings()->borderSizeChanged(borderSize());
+    }
 }
 
 KDecoration3::BorderSize PreviewSettings::borderSize() const
@@ -238,13 +241,17 @@ void Settings::createSettings()
     if (m_bridge.isNull())
     {
         m_settings.reset();
+        m_previewSettings.clear();
     }
     else
     {
         m_settings = std::make_shared<KDecoration3::DecorationSettings>(m_bridge.data());
         m_previewSettings = m_bridge->lastCreatedSettings();
-        m_previewSettings->setBorderSizesIndex(m_borderSize);
-        connect(this, &Settings::borderSizesIndexChanged, m_previewSettings, &PreviewSettings::setBorderSizesIndex);
+        if (m_previewSettings)
+        {
+            m_previewSettings->setBorderSizesIndex(m_borderSize);
+            connect(this, &Settings::borderSizesIndexChanged, m_previewSettings, &PreviewSettings::setBorderSizesIndex);
+        }
     }
 
     emit settingsChanged();

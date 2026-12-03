@@ -140,7 +140,7 @@ class Settings : public QObject
     void createSettings();
     QPointer<PreviewBridge> m_bridge;
     std::shared_ptr<KDecoration3::DecorationSettings> m_settings;
-    PreviewSettings *m_previewSettings = nullptr;
+    QPointer<PreviewSettings> m_previewSettings;
     int m_borderSize = 3;
 };
 

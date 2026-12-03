@@ -31,7 +31,10 @@ ExtendedTheme::ExtendedTheme(QObject *parent) : QObject(parent)
 
 ExtendedTheme::~ExtendedTheme()
 {
-    m_colorsScheme->deleteLater();
+    if (m_colorsScheme)
+    {
+        m_colorsScheme->deleteLater();
+    }
 }
 
 void ExtendedTheme::load()

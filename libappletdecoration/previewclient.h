@@ -15,6 +15,7 @@
 #include <KDecoration3/Private/DecoratedWindowPrivate>
 #include <QObject>
 #include <QPalette>
+#include <QPointer>
 #include <config-decoration.h>
 #include <KDecoration3/Decoration>
 
@@ -181,7 +182,7 @@ class PreviewClient
     QIcon m_icon;
     QString m_iconName;
     QString m_colorScheme;
-    DecorationPalette *m_palette{ nullptr };
+    QPointer<DecorationPalette> m_palette;
     bool m_active;
     bool m_closeable;
     bool m_keepBelow;

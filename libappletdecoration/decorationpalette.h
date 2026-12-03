@@ -20,7 +20,7 @@ class DecorationPalette : public QObject
 {
     Q_OBJECT
   public:
-    DecorationPalette(const QString &colorScheme);
+    explicit DecorationPalette(const QString &colorScheme, QObject *parent = nullptr);
 
     bool isValid() const;
 

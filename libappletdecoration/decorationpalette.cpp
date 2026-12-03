@@ -19,8 +19,8 @@ SPDX-License-Identifier: GPL-2.0-or-later
 #include <QPalette>
 #include <QStandardPaths>
 
-DecorationPalette::DecorationPalette(const QString &colorScheme)
-    : m_colorScheme(QFileInfo(colorScheme).isAbsolute() ? colorScheme : QStandardPaths::locate(QStandardPaths::GenericConfigLocation, colorScheme))
+DecorationPalette::DecorationPalette(const QString &colorScheme, QObject *parent)
+    : QObject(parent), m_colorScheme(QFileInfo(colorScheme).isAbsolute() ? colorScheme : QStandardPaths::locate(QStandardPaths::GenericConfigLocation, colorScheme))
 {
     if (m_colorScheme.isEmpty() && colorScheme == QStringLiteral("kdeglobals"))
     {
@@ -33,8 +33,20 @@ DecorationPalette::DecorationPalette(const QString &colorScheme)
         m_colorScheme = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, colorScheme);
     }
 
-    m_watcher.addPath(m_colorScheme);
-    connect(&m_watcher, &QFileSystemWatcher::fileChanged, [this]() { m_watcher.addPath(m_colorScheme), update(), emit changed(); });
+    if (!m_colorScheme.isEmpty())
+    {
+        m_watcher.addPath(m_colorScheme);
+    }
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this,
+            [this]()
+            {
+                if (!m_colorScheme.isEmpty())
+                {
+                    m_watcher.addPath(m_colorScheme);
+                }
+                update();
+                emit changed();
+            });
     update();
 }
 
@@ -94,6 +106,11 @@ QPalette DecorationPalette::palette() const
 
 void DecorationPalette::update()
 {
+    if (m_colorScheme.isEmpty())
+    {
+        return;
+    }
+
     auto config = KSharedConfig::openConfig(m_colorScheme, KConfig::SimpleConfig);
     KConfigGroup wmConfig(config, QStringLiteral("WM"));
 

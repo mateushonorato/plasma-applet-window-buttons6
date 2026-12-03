@@ -49,6 +49,11 @@ std::unique_ptr<KDecoration3::DecorationSettingsPrivate> PreviewBridge::settings
     return ptr;
 }
 
+PreviewClient *PreviewBridge::lastCreatedClient() const
+{
+    return m_lastCreatedClient.data();
+}
+
 PreviewSettings *PreviewBridge::lastCreatedSettings() const
 {
     return m_lastCreatedSettings.data();
@@ -130,7 +135,7 @@ void PreviewBridge::setValid(bool valid)
 
 KDecoration3::Decoration *PreviewBridge::createDecoration(QObject *parent)
 {
-    if (!m_valid)
+    if (!m_valid || !m_factory)
     {
         return nullptr;
     }
@@ -147,7 +152,7 @@ KDecoration3::Decoration *PreviewBridge::createDecoration(QObject *parent)
 
 KDecoration3::DecorationButton *PreviewBridge::createButton(KDecoration3::Decoration *decoration, KDecoration3::DecorationButtonType type, QObject *parent)
 {
-    if (!m_valid)
+    if (!m_valid || !m_factory)
     {
         return nullptr;
     }

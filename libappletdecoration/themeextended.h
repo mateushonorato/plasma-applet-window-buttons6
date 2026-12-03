@@ -28,7 +28,6 @@ class ExtendedTheme : public QObject
   public:
     ExtendedTheme(QObject *parent = nullptr);
     ~ExtendedTheme() override;
-    ;
 
     QObject *colors() const;
 

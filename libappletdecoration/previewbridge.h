@@ -34,10 +34,7 @@ class PreviewBridge : public KDecoration3::DecorationBridge
     std::unique_ptr<KDecoration3::DecoratedWindowPrivate> createClient(KDecoration3::DecoratedWindow *client, KDecoration3::Decoration *decoration) override;
     std::unique_ptr<KDecoration3::DecorationSettingsPrivate> settings(KDecoration3::DecorationSettings *parent) override;
 
-    PreviewClient *lastCreatedClient()
-    {
-        return m_lastCreatedClient;
-    }
+    PreviewClient *lastCreatedClient() const;
     PreviewSettings *lastCreatedSettings() const;
 
     void registerButton(PreviewButtonItem *button);
@@ -66,7 +63,7 @@ class PreviewBridge : public KDecoration3::DecorationBridge
   private:
     void createFactory();
     void setValid(bool valid);
-    PreviewClient *m_lastCreatedClient;
+    QPointer<PreviewClient> m_lastCreatedClient;
     QPointer<PreviewSettings> m_lastCreatedSettings;
     QList<PreviewButtonItem *> m_previewButtons;
     QString m_plugin;

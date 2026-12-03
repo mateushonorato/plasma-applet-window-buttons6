@@ -222,12 +222,12 @@ QString PreviewClient::windowClass() const
 
 QPalette PreviewClient::palette() const
 {
-    return m_palette->palette();
+    return m_palette ? m_palette->palette() : QPalette();
 }
 
 QColor PreviewClient::color(KDecoration3::ColorGroup group, KDecoration3::ColorRole role) const
 {
-    return m_palette->color(group, role);
+    return m_palette ? m_palette->color(group, role) : QColor();
 }
 
 void PreviewClient::setColorScheme(QString scheme)
@@ -244,7 +244,7 @@ void PreviewClient::setColorScheme(QString scheme)
         m_palette->deleteLater();
     }
 
-    m_palette = new DecorationPalette(scheme);
+    m_palette = new DecorationPalette(scheme, this);
 
     emit paletteChanged(m_palette->palette());
 }

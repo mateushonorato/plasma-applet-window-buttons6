@@ -309,9 +309,17 @@ void PreviewButtonItem::setSharedDecoration(SharedDecoration *sharedDecoration)
         return;
     }
 
+    if (m_sharedDecoration)
+    {
+        disconnect(m_sharedDecoration, &SharedDecoration::decorationChanged, this, &PreviewButtonItem::createButton);
+    }
+
     m_sharedDecoration = sharedDecoration;
 
-    connect(m_sharedDecoration, &SharedDecoration::decorationChanged, this, &PreviewButtonItem::createButton);
+    if (m_sharedDecoration)
+    {
+        connect(m_sharedDecoration, &SharedDecoration::decorationChanged, this, &PreviewButtonItem::createButton);
+    }
 
     emit sharedDecorationChanged();
 }
