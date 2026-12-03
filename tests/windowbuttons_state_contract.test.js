@@ -49,6 +49,16 @@ assert.doesNotMatch(
   /requestToggleNoBorder/,
   'PlasmaTasksModel must remain a passive filter and never call requestToggleNoBorder()'
 );
+assert.match(
+  tasksQml,
+  /task\.stackingOrder\s*!==\s*currentBest\.stackingOrder[\s\S]*task\.lastActivated\s*>\s*currentBest\.lastActivated/,
+  'isBetterTask() must prefer stackingOrder over lastActivated'
+);
+assert.match(
+  tasksQml,
+  /tasksModel\.data\(modelIndex\(\),\s*TaskManager\.AbstractTasksModel\.LastActivated\)/,
+  'task delegates must query tasksModel.data(LastActivated) directly'
+);
 
 // --- main.qml contract ---
 
@@ -107,7 +117,7 @@ function desiredState({ inactiveStateEnabled, perScreenActive, hasTrackedWindow,
 
 function bestTask(tasks, predicate) {
   return tasks.filter(task => !task.isMinimized && predicate(task)).sort((a, b) =>
-    b.lastActivated - a.lastActivated || b.stackingOrder - a.stackingOrder)[0] || null;
+    b.stackingOrder - a.stackingOrder || b.lastActivated - a.lastActivated)[0] || null;
 }
 
 function desiredTarget(tasks) {

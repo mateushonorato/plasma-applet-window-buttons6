@@ -99,10 +99,10 @@ Item {
         if (!task.isKeepAbove && currentBest.isKeepAbove)
             return false;
 
-        if (task.lastActivated !== currentBest.lastActivated)
-            return task.lastActivated > currentBest.lastActivated;
+        if (task.stackingOrder !== currentBest.stackingOrder)
+            return task.stackingOrder > currentBest.stackingOrder;
 
-        return task.stackingOrder > currentBest.stackingOrder;
+        return task.lastActivated > currentBest.lastActivated;
     }
 
     function bestShownTaskItem() {
@@ -300,7 +300,13 @@ Item {
                 readonly property bool isMaximizable: IsMaximizable === true ? true : false
                 readonly property bool isVirtualDesktopsChangeable: IsVirtualDesktopsChangeable === true ? true : false
                 readonly property double lastActivated: {
-                    var la = LastActivated;
+                    // WaylandTasksModel updates LastActivated internally without emitting
+                    // LastActivated in dataChanged roles; re-query when active/stack changes.
+                    var deps = [isActive, stackingOrder, LastActivated];
+                    var la = index >= 0 ? tasksModel.data(modelIndex(), TaskManager.AbstractTasksModel.LastActivated) : deps[2];
+                    if (la === undefined || la === null)
+                        la = deps[2];
+
                     if (!la)
                         return 0;
 
@@ -313,7 +319,7 @@ Item {
                     var n = Number(la);
                     return isNaN(n) ? 0 : n;
                 }
-                readonly property int stackingOrder: StackingOrder ? StackingOrder : 0
+                readonly property int stackingOrder: typeof StackingOrder === "number" ? StackingOrder : -1
 
                 function modelIndex() {
                     return tasksModel.makeModelIndex(index);
