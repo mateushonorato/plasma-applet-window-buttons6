@@ -46,8 +46,6 @@ Item {
     property Item lastBorderlessTaskItem: null
     property Item shownTaskItem: null
     property Item targetTaskItem: null
-    property var knownDecoratedApps: ({})
-    property var knownCsdApps: ({})
 
     function isAppIgnored(appId, appName) {
         if (!ignoredClassesList || ignoredClassesList.length === 0)
@@ -168,12 +166,6 @@ Item {
     }
 
     function updateWindowState() {
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var item = tasksRepeater.itemAt(i);
-            if (item)
-                item.checkPreserveBorder();
-
-        }
         shownTaskItem = bestShownTaskItem();
         lastMaximizedTaskItem = maximizedTaskItem();
         lastBorderlessTaskItem = borderlessTaskItem(false);
@@ -301,7 +293,6 @@ Item {
                 readonly property string appId: AppId ? AppId : ""
                 readonly property string appName: AppName ? AppName : ""
                 readonly property bool isIgnored: plasmaTasksItem.isAppIgnored(appId, appName)
-                property bool wasDecoratedWhenUnmaximized: false
                 readonly property bool isMinimized: IsMinimized === true ? true : false
                 readonly property bool isMaximized: IsMaximized === true ? true : false
                 readonly property bool isActive: IsActive === true ? true : false
@@ -327,37 +318,6 @@ Item {
                     return isNaN(n) ? 0 : n;
                 }
                 readonly property int stackingOrder: StackingOrder ? StackingOrder : 0
-
-                function checkPreserveBorder() {
-                    if (!isIgnored)
-                        return ;
-
-                    if (!isMaximized && !hasNoBorder) {
-                        wasDecoratedWhenUnmaximized = true;
-                        if (appId)
-                            plasmaTasksItem.knownDecoratedApps[appId] = true;
-                        if (appName)
-                            plasmaTasksItem.knownDecoratedApps[appName] = true;
-                    } else if (!isMaximized && hasNoBorder) {
-                        if (appId)
-                            plasmaTasksItem.knownCsdApps[appId] = true;
-                        if (appName)
-                            plasmaTasksItem.knownCsdApps[appName] = true;
-                    }
-
-                    if (isMaximized && !wasDecoratedWhenUnmaximized) {
-                        var isKnownDecorated = (appId && plasmaTasksItem.knownDecoratedApps[appId]) || (appName && plasmaTasksItem.knownDecoratedApps[appName]);
-                        var isKnownCsd = (appId && plasmaTasksItem.knownCsdApps[appId]) || (appName && plasmaTasksItem.knownCsdApps[appName]);
-                        if (isKnownDecorated) {
-                            wasDecoratedWhenUnmaximized = true;
-                        } else if (!isKnownCsd) {
-                            wasDecoratedWhenUnmaximized = true;
-                        }
-                    }
-
-                    if (isMaximized && hasNoBorder && wasDecoratedWhenUnmaximized && CanSetNoBorder)
-                        tasksModel.requestToggleNoBorder(modelIndex());
-                }
 
                 function modelIndex() {
                     return tasksModel.makeModelIndex(index);
@@ -400,7 +360,6 @@ Item {
                 onLastActivatedChanged: plasmaTasksItem.updateWindowState()
                 onStackingOrderChanged: plasmaTasksItem.updateWindowState()
                 Component.onCompleted: {
-                    checkPreserveBorder();
                     if (isActive) {
                         plasmaTasksItem.rawActiveTaskItem = task;
                         if (!isIgnored)

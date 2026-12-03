@@ -314,91 +314,23 @@ assert.match(
   'main.qml must automatically append KeepAbove (|9) to legacy configurations'
 );
 
-// --- Section 3: KWin Titlebar Preservation State Machine (checkPreserveBorder) ---
+// --- Section 3: Passive Filter Contract (No KWin Border Mutation) ---
 
-// When KWin's "Borderless Maximized Windows" setting is enabled, KWin strips
-// titlebars from all maximized windows. For ignored windows (e.g. Zen, Kate,
-// OnlyOffice), this would leave them without buttons. PlasmaTasksModel.qml
-// implements checkPreserveBorder() to call tasksModel.requestToggleNoBorder()
-// only for server-side decorated (SSD) windows that originally had borders when unmaximized.
-function createMockTaskDelegate({ isIgnored, isMaximized, hasNoBorder, canSetNoBorder }) {
-  let toggled = false;
-  let wasDecoratedWhenUnmaximized = false;
-  return {
-    isIgnored,
-    isMaximized,
-    hasNoBorder,
-    canSetNoBorder,
-    get wasDecoratedWhenUnmaximized() { return wasDecoratedWhenUnmaximized; },
-    get toggled() { return toggled; },
-    checkPreserveBorder() {
-      if (!this.isIgnored) return;
-      if (!this.isMaximized && !this.hasNoBorder) {
-        wasDecoratedWhenUnmaximized = true;
-      }
-      if (this.isMaximized && this.hasNoBorder && wasDecoratedWhenUnmaximized && this.canSetNoBorder) {
-        toggled = true;
-      }
-    }
-  };
-}
+// ignoredWindowClasses is strictly a passive panel-side filter (for CSD apps).
+// PlasmaTasksModel must never mutate KWin window borders via
+// requestToggleNoBorder() or maintain CSD/SSD heuristic state, which risked
+// forcing duplicate SSD titlebars onto CSD windows and async toggle races.
+assert.doesNotMatch(
+  tasksQml,
+  /requestToggleNoBorder/,
+  'PlasmaTasksModel must not call requestToggleNoBorder() on windows'
+);
 
-// 3.1 Ignored SSD window: starts unmaximized with border, then maximizes under KWin borderless mode
-const ignoredSsd = createMockTaskDelegate({
-  isIgnored: true,
-  isMaximized: false,
-  hasNoBorder: false,
-  canSetNoBorder: true,
-});
-ignoredSsd.checkPreserveBorder();
-assert.equal(ignoredSsd.wasDecoratedWhenUnmaximized, true, 'SSD window records wasDecoratedWhenUnmaximized');
-assert.equal(ignoredSsd.toggled, false, 'does not toggle while unmaximized');
-
-ignoredSsd.isMaximized = true;
-ignoredSsd.hasNoBorder = true;
-ignoredSsd.checkPreserveBorder();
-assert.equal(ignoredSsd.toggled, true, 'automatically requests border restoration for ignored maximized SSD window');
-
-// 3.2 Ignored CSD window: was borderless even when unmaximized (e.g. Chrome, Firefox CSD)
-const ignoredCsd = createMockTaskDelegate({
-  isIgnored: true,
-  isMaximized: false,
-  hasNoBorder: true,
-  canSetNoBorder: true,
-});
-ignoredCsd.checkPreserveBorder();
-assert.equal(ignoredCsd.wasDecoratedWhenUnmaximized, false, 'CSD window does not set wasDecoratedWhenUnmaximized');
-
-ignoredCsd.isMaximized = true;
-ignoredCsd.hasNoBorder = true;
-ignoredCsd.checkPreserveBorder();
-assert.equal(ignoredCsd.toggled, false, 'native CSD windows must not have requestToggleNoBorder called');
-
-// 3.3 Non-ignored window: applet represents it, native border is stripped as intended
-const nonIgnoredWindow = createMockTaskDelegate({
-  isIgnored: false,
-  isMaximized: false,
-  hasNoBorder: false,
-  canSetNoBorder: true,
-});
-nonIgnoredWindow.checkPreserveBorder();
-nonIgnoredWindow.isMaximized = true;
-nonIgnoredWindow.hasNoBorder = true;
-nonIgnoredWindow.checkPreserveBorder();
-assert.equal(nonIgnoredWindow.toggled, false, 'non-ignored windows never request border restoration');
-
-// 3.4 Permission guard: canSetNoBorder === false
-const unprivilegedSsd = createMockTaskDelegate({
-  isIgnored: true,
-  isMaximized: false,
-  hasNoBorder: false,
-  canSetNoBorder: false,
-});
-unprivilegedSsd.checkPreserveBorder();
-unprivilegedSsd.isMaximized = true;
-unprivilegedSsd.hasNoBorder = true;
-unprivilegedSsd.checkPreserveBorder();
-assert.equal(unprivilegedSsd.toggled, false, 'does not request toggle if canSetNoBorder is false');
+assert.doesNotMatch(
+  tasksQml,
+  /\b(?:checkPreserveBorder|wasDecoratedWhenUnmaximized|knownDecoratedApps|knownCsdApps)\b/,
+  'PlasmaTasksModel must not keep border-preservation heuristic state or functions'
+);
 
 // --- Section 4: Slide Animation Easing & Geometry Dynamics ---
 
