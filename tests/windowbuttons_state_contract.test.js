@@ -55,6 +55,18 @@ for (const entry of configEntries) {
   );
 }
 
+assert.match(
+  configBehaviorQml,
+  /function saveConfig\(\)/,
+  'ConfigBehavior.qml must implement saveConfig() for Plasma 6 AppletConfiguration'
+);
+
+assert.doesNotMatch(
+  configBehaviorQml,
+  /\bfunction save\(\)/,
+  'ConfigBehavior.qml must not keep unused save() wrapper'
+);
+
 // 1.2 PlasmaTasksModel.qml Core Functions & Properties
 assert.match(
   tasksQml,
