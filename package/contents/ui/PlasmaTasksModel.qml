@@ -16,8 +16,10 @@ Item {
     id: plasmaTasksItem
 
     property bool filterByScreen: true
+    property bool perScreenActive: (typeof plasmoid !== "undefined" && plasmoid) ? plasmoid.configuration.perScreenActive : false
+    property rect screenGeometry: (typeof plasmoid !== "undefined" && plasmoid && plasmoid.containment) ? plasmoid.containment.screenGeometry : Qt.rect(0, 0, 0, 0)
     readonly property var ignoredClassesList: {
-        var raw = plasmoid.configuration.ignoredWindowClasses || "";
+        var raw = (typeof plasmoid !== "undefined" && plasmoid) ? (plasmoid.configuration.ignoredWindowClasses || "") : "";
         var lines = raw.split(/\r?\n/);
         var list = [];
         for (var i = 0; i < lines.length; ++i) {
@@ -28,7 +30,7 @@ Item {
         }
         return list;
     }
-    readonly property bool existsWindowActive: activeTaskItem && tasksRepeater.count > 0 && (root.perScreenActive || activeTaskItem.isActive)
+    readonly property bool existsWindowActive: tasksRepeater.count > 0 && ((activeTaskItem && activeTaskItem.isActive) || (perScreenActive && targetTaskItem && !rawActiveTaskItem))
     readonly property bool existsWindowShown: shownTaskItem && tasksRepeater.count > 0
     readonly property bool hasTrackedWindow: tasksRepeater.count > 0
     property bool existsMaximizedWindow: false
@@ -274,7 +276,7 @@ Item {
 
         sortMode: TaskManager.TasksModel.SortVirtualDesktop
         groupMode: TaskManager.TasksModel.GroupDisabled
-        screenGeometry: plasmoid.screenGeometry
+        screenGeometry: plasmaTasksItem.screenGeometry
         activity: activityInfo.currentActivity
         virtualDesktop: virtualDesktopInfo.currentDesktop
         filterByScreen: plasmaTasksItem.filterByScreen

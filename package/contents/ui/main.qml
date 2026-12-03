@@ -100,7 +100,7 @@ PlasmoidItem {
     property bool hasDesktopsButton: false
     property bool hasMaximizedButton: false
     property bool hasKeepAboveButton: false
-    readonly property Item lastActiveTaskItem: windowInfoLoader.item.lastActiveTaskItem
+    readonly property Item lastActiveTaskItem: windowInfoLoader.item ? windowInfoLoader.item.lastActiveTaskItem : null
     // START decoration properties
     property string currentPlugin: plasmoid.configuration.useCurrentDecoration || !selectedDecorationExists ? decorations.currentPlugin : plasmoid.configuration.selectedPlugin
     property string currentTheme: plasmoid.configuration.useCurrentDecoration || !selectedDecorationExists ? decorations.currentTheme : plasmoid.configuration.selectedTheme
@@ -229,6 +229,8 @@ PlasmoidItem {
 
             PlasmaTasksModel {
                 filterByScreen: plasmoid.configuration.filterByScreen
+                perScreenActive: root.perScreenActive
+                screenGeometry: root.screenGeometry
             }
 
         }
@@ -406,7 +408,7 @@ PlasmoidItem {
                 return true;
             }
 
-            width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? auroraeTheme.buttonRatio * buttonsArea.buttonThickness + leftPadding + rightPadding : buttonsArea.buttonThickness + 2 * thickPadding
+            width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? (auroraeTheme ? auroraeTheme.buttonRatio : 1.0) * buttonsArea.buttonThickness + leftPadding + rightPadding : buttonsArea.buttonThickness + 2 * thickPadding
             height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * thickPadding : buttonsArea.buttonThickness + topPadding + bottomPadding
             leftPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? firstPadding : thickPadding
             rightPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? lastPadding : thickPadding
