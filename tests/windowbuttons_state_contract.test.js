@@ -70,6 +70,24 @@ assert.match(
 
 assert.match(
   tasksQml,
+  /task\.stackingOrder\s*!==\s*currentBest\.stackingOrder[\s\S]*task\.lastActivated\s*>\s*currentBest\.lastActivated/,
+  'isBetterTask() must prefer KWin stackingOrder over lastActivated when both candidates are unfocused'
+);
+
+assert.match(
+  tasksQml,
+  /tasksModel\.data\(modelIndex\(\),\s*TaskManager\.AbstractTasksModel\.LastActivated\)/,
+  'task delegates must query tasksModel.data(LastActivated) directly because WaylandTasksModel omits LastActivated from dataChanged roles'
+);
+
+assert.match(
+  tasksQml,
+  /readonly property int stackingOrder:\s*typeof StackingOrder === "number"\s*\?\s*StackingOrder\s*:\s*-1/,
+  'task delegates must preserve stackingOrder 0 and fall back invalid stackingOrder to -1'
+);
+
+assert.match(
+  tasksQml,
   /function topmostMaximizedTaskItem\(\)/,
   'PlasmaTasksModel.qml must implement topmostMaximizedTaskItem() for occlusion detection'
 );
@@ -266,91 +284,23 @@ assert.match(
   'main.qml must automatically append KeepAbove (|9) to legacy configurations'
 );
 
-// --- Section 3: KWin Titlebar Preservation State Machine (checkPreserveBorder) ---
+// --- Section 3: Passive Filter Contract (No KWin Border Mutation) ---
 
-// When KWin's "Borderless Maximized Windows" setting is enabled, KWin strips
-// titlebars from all maximized windows. For ignored windows (e.g. Zen, Kate,
-// OnlyOffice), this would leave them without buttons. PlasmaTasksModel.qml
-// implements checkPreserveBorder() to call tasksModel.requestToggleNoBorder()
-// only for server-side decorated (SSD) windows that originally had borders when unmaximized.
-function createMockTaskDelegate({ isIgnored, isMaximized, hasNoBorder, canSetNoBorder }) {
-  let toggled = false;
-  let wasDecoratedWhenUnmaximized = false;
-  return {
-    isIgnored,
-    isMaximized,
-    hasNoBorder,
-    canSetNoBorder,
-    get wasDecoratedWhenUnmaximized() { return wasDecoratedWhenUnmaximized; },
-    get toggled() { return toggled; },
-    checkPreserveBorder() {
-      if (!this.isIgnored) return;
-      if (!this.isMaximized && !this.hasNoBorder) {
-        wasDecoratedWhenUnmaximized = true;
-      }
-      if (this.isMaximized && this.hasNoBorder && wasDecoratedWhenUnmaximized && this.canSetNoBorder) {
-        toggled = true;
-      }
-    }
-  };
-}
+// ignoredWindowClasses is strictly a passive panel-side filter (for CSD apps).
+// PlasmaTasksModel must never mutate KWin window borders via
+// requestToggleNoBorder() or maintain CSD/SSD heuristic state, which risked
+// forcing duplicate SSD titlebars onto CSD windows and async toggle races.
+assert.doesNotMatch(
+  tasksQml,
+  /requestToggleNoBorder/,
+  'PlasmaTasksModel must not call requestToggleNoBorder() on windows'
+);
 
-// 3.1 Ignored SSD window: starts unmaximized with border, then maximizes under KWin borderless mode
-const ignoredSsd = createMockTaskDelegate({
-  isIgnored: true,
-  isMaximized: false,
-  hasNoBorder: false,
-  canSetNoBorder: true,
-});
-ignoredSsd.checkPreserveBorder();
-assert.equal(ignoredSsd.wasDecoratedWhenUnmaximized, true, 'SSD window records wasDecoratedWhenUnmaximized');
-assert.equal(ignoredSsd.toggled, false, 'does not toggle while unmaximized');
-
-ignoredSsd.isMaximized = true;
-ignoredSsd.hasNoBorder = true;
-ignoredSsd.checkPreserveBorder();
-assert.equal(ignoredSsd.toggled, true, 'automatically requests border restoration for ignored maximized SSD window');
-
-// 3.2 Ignored CSD window: was borderless even when unmaximized (e.g. Chrome, Firefox CSD)
-const ignoredCsd = createMockTaskDelegate({
-  isIgnored: true,
-  isMaximized: false,
-  hasNoBorder: true,
-  canSetNoBorder: true,
-});
-ignoredCsd.checkPreserveBorder();
-assert.equal(ignoredCsd.wasDecoratedWhenUnmaximized, false, 'CSD window does not set wasDecoratedWhenUnmaximized');
-
-ignoredCsd.isMaximized = true;
-ignoredCsd.hasNoBorder = true;
-ignoredCsd.checkPreserveBorder();
-assert.equal(ignoredCsd.toggled, false, 'native CSD windows must not have requestToggleNoBorder called');
-
-// 3.3 Non-ignored window: applet represents it, native border is stripped as intended
-const nonIgnoredWindow = createMockTaskDelegate({
-  isIgnored: false,
-  isMaximized: false,
-  hasNoBorder: false,
-  canSetNoBorder: true,
-});
-nonIgnoredWindow.checkPreserveBorder();
-nonIgnoredWindow.isMaximized = true;
-nonIgnoredWindow.hasNoBorder = true;
-nonIgnoredWindow.checkPreserveBorder();
-assert.equal(nonIgnoredWindow.toggled, false, 'non-ignored windows never request border restoration');
-
-// 3.4 Permission guard: canSetNoBorder === false
-const unprivilegedSsd = createMockTaskDelegate({
-  isIgnored: true,
-  isMaximized: false,
-  hasNoBorder: false,
-  canSetNoBorder: false,
-});
-unprivilegedSsd.checkPreserveBorder();
-unprivilegedSsd.isMaximized = true;
-unprivilegedSsd.hasNoBorder = true;
-unprivilegedSsd.checkPreserveBorder();
-assert.equal(unprivilegedSsd.toggled, false, 'does not request toggle if canSetNoBorder is false');
+assert.doesNotMatch(
+  tasksQml,
+  /\b(?:checkPreserveBorder|wasDecoratedWhenUnmaximized|knownDecoratedApps|knownCsdApps)\b/,
+  'PlasmaTasksModel must not keep border-preservation heuristic state or functions'
+);
 
 // --- Section 4: Slide Animation Easing & Geometry Dynamics ---
 
@@ -520,9 +470,9 @@ function isBetterTask(task, currentBest) {
   if (!task.isActive && currentBest.isActive) return false;
   if (task.isKeepAbove && !currentBest.isKeepAbove) return true;
   if (!task.isKeepAbove && currentBest.isKeepAbove) return false;
-  if (task.lastActivated !== currentBest.lastActivated)
-    return task.lastActivated > currentBest.lastActivated;
-  return task.stackingOrder > currentBest.stackingOrder;
+  if (task.stackingOrder !== currentBest.stackingOrder)
+    return task.stackingOrder > currentBest.stackingOrder;
+  return task.lastActivated > currentBest.lastActivated;
 }
 
 function bestTask(tasks, predicate) {
@@ -874,6 +824,27 @@ const konsoleMaximizedIgnored = {
   const sShown = simulateWindowState(tasks, 'ShownWindowExists');
   assert.equal(sShown.mustHide, false);
   assert.equal(sShown.target.id, 'dolphin');
+}
+
+// Scenario G: Unfocused ignored maximized window in front of covered maximized SSD window
+// Regression: when focus moves to another screen, neither window here is active
+// and LastActivated may be 0/stale on Wayland. StackingOrder must still keep
+// the frontmost maximized ignored window covering background controls.
+{
+  const tasks = [
+    { ...dolphinMaximized, id: 'konsole-behind', isActive: false, lastActivated: 2000, stackingOrder: 10 },
+    { ...konsoleMaximizedIgnored, id: 'antigravity-front', isActive: false, lastActivated: 0, stackingOrder: 20 },
+  ];
+
+  const sMax = simulateWindowState(tasks, 'MaximizedWindowExists');
+  assert.equal(sMax.target, null, 'front ignored maximized window must keep local target suppressed when focus leaves screen');
+  assert.equal(sMax.mustHide, true, 'panel must stay hidden instead of exposing covered window buttons');
+  assert.equal(sMax.isButtonsDisabled, true);
+
+  const tiedBehind = { ...dolphinMaximized, id: 'tied-behind', isActive: false, stackingOrder: -1, lastActivated: 100 };
+  const tiedFront = { ...konsoleMaximizedIgnored, id: 'tied-front', isActive: false, stackingOrder: -1, lastActivated: 200 };
+  assert.equal(bestTask([tiedBehind, tiedFront], t => t.isMaximized).id, 'tied-front',
+    'lastActivated breaks stackingOrder ties reliably');
 }
 
 console.log('windowbuttons state contract ok');

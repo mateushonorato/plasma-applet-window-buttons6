@@ -99,10 +99,10 @@ Item {
         if (!task.isKeepAbove && currentBest.isKeepAbove)
             return false;
 
-        if (task.lastActivated !== currentBest.lastActivated)
-            return task.lastActivated > currentBest.lastActivated;
+        if (task.stackingOrder !== currentBest.stackingOrder)
+            return task.stackingOrder > currentBest.stackingOrder;
 
-        return task.stackingOrder > currentBest.stackingOrder;
+        return task.lastActivated > currentBest.lastActivated;
     }
 
     function bestShownTaskItem() {
@@ -162,12 +162,6 @@ Item {
     }
 
     function updateWindowState() {
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var item = tasksRepeater.itemAt(i);
-            if (item)
-                item.checkPreserveBorder();
-
-        }
         shownTaskItem = bestShownTaskItem();
         lastMaximizedTaskItem = maximizedTaskItem();
         lastBorderlessTaskItem = borderlessTaskItem(false);
@@ -295,7 +289,6 @@ Item {
                 readonly property string appId: AppId ? AppId : ""
                 readonly property string appName: AppName ? AppName : ""
                 readonly property bool isIgnored: plasmaTasksItem.isAppIgnored(appId, appName)
-                property bool wasDecoratedWhenUnmaximized: false
                 readonly property bool isMinimized: IsMinimized === true ? true : false
                 readonly property bool isMaximized: IsMaximized === true ? true : false
                 readonly property bool isActive: IsActive === true ? true : false
@@ -307,7 +300,13 @@ Item {
                 readonly property bool isMaximizable: IsMaximizable === true ? true : false
                 readonly property bool isVirtualDesktopsChangeable: IsVirtualDesktopsChangeable === true ? true : false
                 readonly property double lastActivated: {
-                    var la = LastActivated;
+                    // WaylandTasksModel updates LastActivated internally without emitting
+                    // LastActivated in dataChanged roles; re-query when active/stack changes.
+                    var deps = [isActive, stackingOrder, LastActivated];
+                    var la = index >= 0 ? tasksModel.data(modelIndex(), TaskManager.AbstractTasksModel.LastActivated) : deps[2];
+                    if (la === undefined || la === null)
+                        la = deps[2];
+
                     if (!la)
                         return 0;
 
@@ -320,19 +319,7 @@ Item {
                     var n = Number(la);
                     return isNaN(n) ? 0 : n;
                 }
-                readonly property int stackingOrder: StackingOrder ? StackingOrder : 0
-
-                function checkPreserveBorder() {
-                    if (!isIgnored)
-                        return ;
-
-                    if (!isMaximized && !hasNoBorder)
-                        wasDecoratedWhenUnmaximized = true;
-
-                    if (isMaximized && hasNoBorder && wasDecoratedWhenUnmaximized && CanSetNoBorder)
-                        tasksModel.requestToggleNoBorder(modelIndex());
-
-                }
+                readonly property int stackingOrder: typeof StackingOrder === "number" ? StackingOrder : -1
 
                 function modelIndex() {
                     return tasksModel.makeModelIndex(index);
@@ -375,7 +362,6 @@ Item {
                 onLastActivatedChanged: plasmaTasksItem.updateWindowState()
                 onStackingOrderChanged: plasmaTasksItem.updateWindowState()
                 Component.onCompleted: {
-                    checkPreserveBorder();
                     if (isActive) {
                         plasmaTasksItem.rawActiveTaskItem = task;
                         if (!isIgnored)
