@@ -44,6 +44,11 @@ assert.match(
   /activeTaskItem\.hasNoBorder[\s\S]*borderlessTaskItem\(true\)[\s\S]*if \(lastBorderlessTaskItem\)/,
   'target priority must be active borderless, then maximized borderless, then best shown borderless'
 );
+assert.doesNotMatch(
+  tasksQml,
+  /requestToggleNoBorder/,
+  'PlasmaTasksModel must remain a passive filter and never call requestToggleNoBorder()'
+);
 
 // --- main.qml contract ---
 
