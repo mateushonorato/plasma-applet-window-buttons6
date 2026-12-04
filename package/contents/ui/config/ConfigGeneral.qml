@@ -1,6 +1,7 @@
 /*
 *  SPDX-FileCopyrightText: 2018 Michail Vourlakos <mvourlakos@gmail.com>
 *  SPDX-FileCopyrightText: 2024 Christian Tallner <chrtall@gmx.de>
+*  SPDX-FileCopyrightText: 2026 Mateus Honorato <mateush.honorato@gmail.com>
 *
 *  This file is part of applet-window-buttons
 *
