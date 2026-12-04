@@ -101,8 +101,6 @@ PlasmoidItem {
     property bool hasKeepAboveButton: false
     readonly property Item lastActiveTaskItem: windowInfoLoader.item ? windowInfoLoader.item.lastActiveTaskItem : null
     readonly property bool isButtonActive: {
-        //!   FIXME-TEST PERIOD: Disabled because it shows an error from c++ theme when its value is changed
-        //!   and breaks in some cases the buttons coloring through the schemeFile
         // Per-screen: when perScreenActive is on and a local window is shown,
         // keep buttons bright even if global focus moved to another screen.
         const perScreenLocalContext = root.perScreenActive && root.existsWindowShown;
