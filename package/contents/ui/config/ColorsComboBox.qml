@@ -14,6 +14,8 @@ import org.kde.kirigami as Kirigami
 ComboBox {
     id: combobox
 
+    signal schemeSelected(string scheme)
+
     valueRole: "file"
     textRole: "display"
     popup.width: Math.max(combobox.width, popup.implicitWidth)
@@ -24,9 +26,7 @@ ComboBox {
 
     }
     onActivated: function(index) {
-        if (typeof root !== "undefined" && root.hasOwnProperty("selectedScheme"))
-            root.selectedScheme = valueAt(index);
-
+        combobox.schemeSelected(valueAt(index));
     }
 
     delegate: ItemDelegate {

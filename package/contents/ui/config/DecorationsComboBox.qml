@@ -14,29 +14,26 @@ import org.kde.kirigami as Kirigami
 ComboBox {
     id: combobox
 
+    property bool useCurrent: false
+    property string selectedPlugin: ""
+    property string selectedTheme: ""
+
+    signal decorationSelected(bool isUseCurrent, string plugin, string theme)
+
     function selectIndex(index) {
-        if (index < 0 || index >= combobox.count)
+        if (index < 0 || index >= combobox.count || !combobox.model)
             return ;
 
         if (index === 0) {
-            if (typeof root !== "undefined") {
-                root.useCurrent = true;
-                root.selectedPlugin = "";
-                root.selectedTheme = "";
-            }
+            combobox.decorationSelected(true, "", "");
             return ;
         }
-        var idx = combobox.model.index(index, 0);
-        var p = combobox.model.data(idx, Qt.UserRole + 4);
-        var t = combobox.model.data(idx, Qt.UserRole + 5);
-        if (typeof root !== "undefined") {
-            root.useCurrent = false;
-            root.selectedPlugin = p;
-            root.selectedTheme = t;
-        }
+        const idx = combobox.model.index(index, 0);
+        const plugin = combobox.model.data(idx, Qt.UserRole + 4) ?? "";
+        const theme = combobox.model.data(idx, Qt.UserRole + 5) ?? "";
+        combobox.decorationSelected(false, plugin, theme);
     }
 
-    model: decorations
     textRole: "display"
     popup.width: Math.max(combobox.width, popup.implicitWidth)
     popup.height: Math.min(Kirigami.Units.gridUnit * 20, Math.max(popup.implicitHeight, popup.contentHeight))
@@ -48,18 +45,17 @@ ComboBox {
     onActivated: function(index) {
         selectIndex(index);
     }
-    Component.onCompleted: {
-        currentIndex = (typeof root !== "undefined" && root.useCurrent) ? 0 : decorations.indexOf(root.selectedPlugin, root.selectedTheme);
+    onUseCurrentChanged: {
+        if (combobox.useCurrent && combobox.currentIndex !== 0)
+            combobox.currentIndex = 0;
+
     }
-
-    Connections {
-        function onUseCurrentChanged() {
-            if (root.useCurrent && combobox.currentIndex !== 0)
-                combobox.currentIndex = 0;
-
+    Component.onCompleted: {
+        if (combobox.useCurrent) {
+            currentIndex = 0;
+        } else if (combobox.model) {
+            currentIndex = combobox.model.indexOf(combobox.selectedPlugin, combobox.selectedTheme);
         }
-
-        target: typeof root !== "undefined" ? root : null
     }
 
     delegate: ItemDelegate {

@@ -111,6 +111,15 @@ KCM.SimpleKCM {
                 Layout.minimumWidth: 180
                 Layout.preferredWidth: 0.2 * root.width
                 Layout.maximumWidth: 300
+                model: decorations
+                useCurrent: root.useCurrent
+                selectedPlugin: root.selectedPlugin
+                selectedTheme: root.selectedTheme
+                onDecorationSelected: function(isUseCurrent, plugin, theme) {
+                    root.useCurrent = isUseCurrent;
+                    root.selectedPlugin = plugin;
+                    root.selectedTheme = theme;
+                }
             }
 
         }
@@ -131,10 +140,8 @@ KCM.SimpleKCM {
                 Layout.preferredWidth: 0.3 * root.width
                 Layout.maximumWidth: 380
                 model: colorsModel
-                textRole: "display"
-                valueRole: "file"
-                onActivated: function(index) {
-                    root.selectedScheme = valueAt(index);
+                onSchemeSelected: function(scheme) {
+                    root.selectedScheme = scheme;
                 }
                 Component.onCompleted: {
                     currentIndex = colorsModel.indexOf(root.selectedScheme || plasmoid.configuration.selectedScheme);
