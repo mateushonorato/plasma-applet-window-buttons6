@@ -189,7 +189,7 @@ void DecorationsModel::init()
         else
         {
 
-            const Data data{
+            Data data{
                 .pluginName = info.pluginId(),
                 .themeName = QString(),
                 .visibleName = info.name().isEmpty() ? info.pluginId() : info.name(),
