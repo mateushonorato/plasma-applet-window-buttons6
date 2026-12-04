@@ -124,7 +124,7 @@ class PreviewClient
     void setShaded(bool shaded);
     void setProvidesContextHelp(bool contextHelp);
     void setDesktop(int desktop);
-    void setColorScheme(QString scheme);
+    void setColorScheme(const QString &scheme);
 
     void setWidth(int width);
     void setHeight(int height);

@@ -35,13 +35,13 @@ class SchemeColors : public QObject
     Q_PROPERTY(QColor buttonFocusColor READ buttonFocusColor NOTIFY colorsChanged)
 
   public:
-    SchemeColors(QObject *parent, QString scheme, bool plasmaTheme = false);
+    SchemeColors(QObject *parent, const QString &scheme, bool plasmaTheme = false);
     ~SchemeColors() override;
 
     QString schemeName() const;
 
     QString schemeFile() const;
-    void setSchemeFile(QString file);
+    void setSchemeFile(const QString &file);
 
     QColor backgroundColor() const;
     QColor textColor() const;
@@ -58,8 +58,8 @@ class SchemeColors : public QObject
     QColor buttonHoverColor() const;
     QColor buttonFocusColor() const;
 
-    static QString possibleSchemeFile(QString scheme);
-    static QString schemeName(QString originalFile);
+    static QString possibleSchemeFile(const QString &scheme);
+    static QString schemeName(const QString &originalFile);
 
   signals:
     void colorsChanged();

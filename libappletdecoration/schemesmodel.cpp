@@ -58,7 +58,6 @@ QVariant SchemesModel::data(const QModelIndex &index, int role) const
             case Qt::UserRole + 4:
                 return QStringLiteral("_plasmatheme_");
             case Qt::UserRole + 5:
-                return QColor(Qt::transparent);
             case Qt::UserRole + 6:
                 return QColor(Qt::transparent);
             default:
@@ -81,6 +80,9 @@ QVariant SchemesModel::data(const QModelIndex &index, int role) const
 
         case Qt::UserRole + 6:
             return d->textColor();
+
+        default:
+            break;
     }
 
     return QVariant();
@@ -93,7 +95,7 @@ int SchemesModel::rowCount(const QModelIndex &parent) const
         return 0;
     }
 
-    return m_schemes.count() + 2;
+    return static_cast<int>(m_schemes.count()) + 2;
 }
 
 QHash<int, QByteArray> SchemesModel::roleNames() const
@@ -145,7 +147,7 @@ void SchemesModel::initSchemes()
 
     QStringList standardPaths = standardPathsFor("color-schemes");
 
-    for (auto path : standardPaths)
+    for (const auto &path : standardPaths)
     {
         QDir directory(path);
         QStringList tempSchemes = directory.entryList(QStringList() << "*.colors"
@@ -164,7 +166,7 @@ void SchemesModel::initSchemes()
     }
 }
 
-void SchemesModel::insertSchemeInList(QString file)
+void SchemesModel::insertSchemeInList(const QString &file)
 {
     SchemeColors *tempScheme = new SchemeColors(this, file);
 
@@ -190,7 +192,7 @@ void SchemesModel::insertSchemeInList(QString file)
     m_schemes.insert(atPos, tempScheme);
 }
 
-int SchemesModel::indexOf(QString file) const
+int SchemesModel::indexOf(const QString &file) const
 {
     if (file.isEmpty() || file == "kdeglobals")
     {

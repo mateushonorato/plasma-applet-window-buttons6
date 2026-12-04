@@ -12,6 +12,7 @@
 #include <QJSEngine>
 #include <QObject>
 #include <QQmlEngine>
+#include <optional>
 
 class Environment final : public QObject
 {
@@ -52,7 +53,7 @@ class Environment final : public QObject
     uint identifyPlasmaDesktopVersion();
 
   private:
-    int m_plasmaDesktopVersion{ -1 };
+    std::optional<uint> m_plasmaDesktopVersion;
 };
 
 #endif // ENVIRONMENT_H

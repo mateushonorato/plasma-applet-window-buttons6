@@ -24,17 +24,17 @@ uint Environment::frameworksVersion() const
 
 uint Environment::plasmaDesktopVersion()
 {
-    if (m_plasmaDesktopVersion == -1)
+    if (!m_plasmaDesktopVersion.has_value())
     {
         m_plasmaDesktopVersion = identifyPlasmaDesktopVersion();
     }
 
-    return m_plasmaDesktopVersion;
+    return *m_plasmaDesktopVersion;
 }
 
 uint Environment::makeVersion(uint major, uint minor, uint release) const
 {
-    return (((major) << 16) | ((minor) << 8) | (release));
+    return (major << 16u) | (minor << 8u) | release;
 }
 
 uint Environment::identifyPlasmaDesktopVersion()

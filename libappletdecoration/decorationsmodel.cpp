@@ -26,13 +26,19 @@
 
 Q_LOGGING_CATEGORY(decorations_model, "DecorationsModel");
 
-static const QString s_defaultPlugin = QStringLiteral("org.kde.breeze");
-static const QString s_defaultTheme;
-static const QString s_auroraePlugin = QStringLiteral("org.kde.kwin.aurorae");
-static const QString s_auroraeSvgTheme = QStringLiteral("__aurorae__svg__");
+static constexpr QLatin1StringView s_auroraePlugin("org.kde.kwin.aurorae");
+static constexpr QLatin1StringView s_auroraeSvgTheme("__aurorae__svg__");
+static constexpr QLatin1StringView s_kwinrc("kwinrc");
 
-static const QString s_kwinrc = QStringLiteral("kwinrc");
-static const QString s_pluginName = QStringLiteral("org.kde.kdecoration3");
+static QString defaultPluginName()
+{
+    return QStringLiteral("org.kde.breeze");
+}
+
+static QString decorationPluginName()
+{
+    return QStringLiteral("org.kde.kdecoration3");
+}
 
 DecorationsModel::DecorationsModel(QObject *parent) : QAbstractListModel(parent)
 {
@@ -51,7 +57,7 @@ DecorationsModel::~DecorationsModel() = default;
 
 int DecorationsModel::count() const
 {
-    return m_plugins.size();
+    return static_cast<int>(m_plugins.size());
 }
 
 QString DecorationsModel::currentPlugin() const
@@ -59,7 +65,7 @@ QString DecorationsModel::currentPlugin() const
     return m_currentPlugin;
 }
 
-void DecorationsModel::setCurrentPlugin(QString plugin)
+void DecorationsModel::setCurrentPlugin(const QString &plugin)
 {
     if (m_currentPlugin == plugin)
     {
@@ -75,7 +81,7 @@ QString DecorationsModel::currentTheme() const
     return m_currentTheme;
 }
 
-void DecorationsModel::setCurrentTheme(QString theme)
+void DecorationsModel::setCurrentTheme(const QString &theme)
 {
     if (m_currentTheme == theme)
     {
@@ -93,7 +99,7 @@ int DecorationsModel::rowCount(const QModelIndex &parent) const
         return 0;
     }
 
-    return m_plugins.size();
+    return static_cast<int>(m_plugins.size());
 }
 
 QVariant DecorationsModel::data(const QModelIndex &index, int role) const
@@ -112,6 +118,7 @@ QVariant DecorationsModel::data(const QModelIndex &index, int role) const
         case Qt::UserRole + 5: return d.themeName;
         case Qt::UserRole + 6: return d.isAuroraeTheme;
         case Qt::UserRole + 7: return d.configuration;
+        default: break;
     }
 
     return QVariant();
@@ -147,7 +154,7 @@ void DecorationsModel::init()
     beginResetModel();
     m_plugins.clear();
 
-    const auto plugins = KPluginMetaData::findPlugins(s_pluginName);
+    const auto plugins = KPluginMetaData::findPlugins(decorationPluginName());
     for (const auto &info : plugins)
     {
         const auto decoSettingsMap = info.rawData().value("org.kde.kdecoration3").toObject().toVariantMap();
@@ -218,19 +225,19 @@ void DecorationsModel::init()
 
 void DecorationsModel::loadCurrents()
 {
-    KConfigGroup config = KSharedConfig::openConfig(s_kwinrc)->group(s_pluginName);
+    KConfigGroup config = KSharedConfig::openConfig(QString(s_kwinrc))->group(decorationPluginName());
     if (!config.hasKey("library"))
     {
-        config = KSharedConfig::openConfig(s_kwinrc)->group(QStringLiteral("org.kde.kdecoration2"));
+        config = KSharedConfig::openConfig(QString(s_kwinrc))->group(QStringLiteral("org.kde.kdecoration2"));
     }
 
-    const QString plugin = config.readEntry("library", s_defaultPlugin);
-    const QString theme = config.readEntry("theme", s_defaultTheme);
+    const QString plugin = config.readEntry("library", defaultPluginName());
+    const QString theme = config.readEntry("theme", QString());
 
     bool exists{ decorationExists(plugin, theme) };
 
-    setCurrentPlugin(exists ? plugin : s_defaultPlugin);
-    setCurrentTheme(exists ? theme : s_defaultTheme);
+    setCurrentPlugin(exists ? plugin : defaultPluginName());
+    setCurrentTheme(exists ? theme : QString());
 }
 
 void DecorationsModel::kwinChanged(const QString &filename)

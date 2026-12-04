@@ -21,7 +21,7 @@
 
 using namespace Qt::StringLiterals;
 
-SchemeColors::SchemeColors(QObject *parent, QString scheme, bool plasmaTheme) : QObject(parent), m_basedOnPlasmaTheme(plasmaTheme)
+SchemeColors::SchemeColors(QObject *parent, const QString &scheme, bool plasmaTheme) : QObject(parent), m_basedOnPlasmaTheme(plasmaTheme)
 {
     QString pSchemeFile = possibleSchemeFile(scheme);
 
@@ -124,7 +124,7 @@ QString SchemeColors::SchemeColors::schemeFile() const
     return m_schemeFile;
 }
 
-void SchemeColors::setSchemeFile(QString file)
+void SchemeColors::setSchemeFile(const QString &file)
 {
     if (m_schemeFile == file)
     {
@@ -135,7 +135,7 @@ void SchemeColors::setSchemeFile(QString file)
     emit schemeFileChanged();
 }
 
-QString SchemeColors::possibleSchemeFile(QString scheme)
+QString SchemeColors::possibleSchemeFile(const QString &scheme)
 {
     if (scheme.startsWith("/") && scheme.endsWith("colors") && QFileInfo(scheme).exists())
     {
@@ -162,7 +162,7 @@ QString SchemeColors::possibleSchemeFile(QString scheme)
     return standardPath("color-schemes/" + schemeNameSimplified + ".colors");
 }
 
-QString SchemeColors::schemeName(QString originalFile)
+QString SchemeColors::schemeName(const QString &originalFile)
 {
     if (!(originalFile.startsWith("/") && originalFile.endsWith("colors") && QFileInfo(originalFile).exists()))
     {
@@ -171,7 +171,7 @@ QString SchemeColors::schemeName(QString originalFile)
 
     QString fileNameNoExt = originalFile;
 
-    int lastSlash = originalFile.lastIndexOf("/");
+    qsizetype lastSlash = originalFile.lastIndexOf("/");
 
     if (lastSlash >= 0)
     {

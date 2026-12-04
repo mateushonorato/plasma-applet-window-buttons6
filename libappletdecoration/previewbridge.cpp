@@ -18,8 +18,7 @@
 #include <KPluginMetaData>
 #include <QStandardPaths>
 
-static const QString s_pluginName = QStringLiteral("org.kde.kdecoration3");
-static const QString s_breezerc = QStringLiteral("breezerc");
+static constexpr QLatin1StringView s_breezerc("breezerc");
 
 PreviewBridge::PreviewBridge(QObject *parent) : KDecoration3::DecorationBridge(parent), m_lastCreatedClient(nullptr), m_lastCreatedSettings(nullptr), m_valid(false)
 {

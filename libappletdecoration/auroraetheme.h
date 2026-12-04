@@ -42,7 +42,7 @@ class AuroraeTheme : public QObject
     ;
 
     QString theme() const;
-    void setTheme(QString theme);
+    void setTheme(const QString &theme);
 
     QString themeName() const;
     QString themePath() const;

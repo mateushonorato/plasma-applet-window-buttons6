@@ -48,10 +48,10 @@ PreviewClient::PreviewClient(KDecoration3::DecoratedWindow *c, KDecoration3::Dec
     connect(this, &PreviewClient::iconChanged, c, &KDecoration3::DecoratedWindow::iconChanged);
     connect(this, &PreviewClient::paletteChanged, c, &KDecoration3::DecoratedWindow::paletteChanged);
     //         connect(this, &PreviewClient::, c, &DecoratedWindow::);
-    connect(this, &PreviewClient::maximizedVerticallyChanged, this, [this]() { emit maximizedChanged(isMaximized()); });
-    connect(this, &PreviewClient::maximizedHorizontallyChanged, this, [this]() { emit maximizedChanged(isMaximized()); });
+    connect(this, &PreviewClient::maximizedVerticallyChanged, this, [this] { emit maximizedChanged(isMaximized()); });
+    connect(this, &PreviewClient::maximizedHorizontallyChanged, this, [this] { emit maximizedChanged(isMaximized()); });
     connect(this, &PreviewClient::iconNameChanged, this,
-            [this]()
+            [this]
             {
                 m_icon = QIcon::fromTheme(m_iconName);
                 emit iconChanged(m_icon);
@@ -60,7 +60,7 @@ PreviewClient::PreviewClient(KDecoration3::DecoratedWindow *c, KDecoration3::Dec
     /* connect(m_palette, &KWin::Decoration::DecorationPalette::changed, [this]() {
          emit paletteChanged(m_palette->palette());
      });*/
-    auto emitEdgesChanged = [this, c]() { c->adjacentScreenEdgesChanged(adjacentScreenEdges()); };
+    auto emitEdgesChanged = [this, c] { c->adjacentScreenEdgesChanged(adjacentScreenEdges()); };
     connect(this, &PreviewClient::bordersTopEdgeChanged, this, emitEdgesChanged);
     connect(this, &PreviewClient::bordersLeftEdgeChanged, this, emitEdgesChanged);
     connect(this, &PreviewClient::bordersRightEdgeChanged, this, emitEdgesChanged);
@@ -230,7 +230,7 @@ QColor PreviewClient::color(KDecoration3::ColorGroup group, KDecoration3::ColorR
     return m_palette ? m_palette->color(group, role) : QColor();
 }
 
-void PreviewClient::setColorScheme(QString scheme)
+void PreviewClient::setColorScheme(const QString &scheme)
 {
     if (m_colorScheme == scheme && !m_colorScheme.isEmpty())
     {
@@ -436,11 +436,11 @@ void PreviewClient::requestToggleShade()
 #define SETTER(type, name, variable)                                                                                                                                     \
     void PreviewClient::name(type variable)                                                                                                                              \
     {                                                                                                                                                                    \
-        if (m_##variable == variable)                                                                                                                                    \
+        if (m_##variable == (variable))                                                                                                                                  \
         {                                                                                                                                                                \
             return;                                                                                                                                                      \
         }                                                                                                                                                                \
-        m_##variable = variable;                                                                                                                                         \
+        m_##variable = (variable);                                                                                                                                       \
         emit variable##Changed(m_##variable);                                                                                                                            \
     }
 

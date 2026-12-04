@@ -46,8 +46,8 @@ class DecorationsModel : public QAbstractListModel
     void init();
     void loadCurrents();
     void kwinChanged(const QString &filename);
-    void setCurrentPlugin(QString plugin);
-    void setCurrentTheme(QString theme);
+    void setCurrentPlugin(const QString &plugin);
+    void setCurrentTheme(const QString &theme);
 
   private:
     struct Data

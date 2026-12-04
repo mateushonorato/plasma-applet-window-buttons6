@@ -44,7 +44,7 @@ int BorderSizesModel::rowCount(const QModelIndex &parent) const
         return 0;
     }
 
-    return m_borders.count();
+    return static_cast<int>(m_borders.count());
 }
 
 QHash<int, QByteArray> BorderSizesModel::roleNames() const
@@ -55,7 +55,7 @@ QHash<int, QByteArray> BorderSizesModel::roleNames() const
 }
 
 PreviewSettings::PreviewSettings(KDecoration3::DecorationSettings *parent)
-    : QObject(), KDecoration3::DecorationSettingsPrivate(parent), m_alphaChannelSupported(true), m_onAllDesktopsAvailable(true), m_closeOnDoubleClick(false),
+    : KDecoration3::DecorationSettingsPrivate(parent), m_alphaChannelSupported(true), m_onAllDesktopsAvailable(true), m_closeOnDoubleClick(false),
       m_leftButtons(
           new ButtonsModel(QVector<KDecoration3::DecorationButtonType>({ KDecoration3::DecorationButtonType::Minimize, KDecoration3::DecorationButtonType::Close,
                                                                          KDecoration3::DecorationButtonType::Menu, KDecoration3::DecorationButtonType::ApplicationMenu,
@@ -78,8 +78,8 @@ PreviewSettings::PreviewSettings(KDecoration3::DecorationSettings *parent)
     connect(this, &PreviewSettings::onAllDesktopsAvailableChanged, parent, &KDecoration3::DecorationSettings::onAllDesktopsAvailableChanged);
     connect(this, &PreviewSettings::closeOnDoubleClickOnMenuChanged, parent, &KDecoration3::DecorationSettings::closeOnDoubleClickOnMenuChanged);
     connect(this, &PreviewSettings::fontChanged, parent, &KDecoration3::DecorationSettings::fontChanged);
-    auto updateLeft = [this, parent]() { parent->decorationButtonsLeftChanged(decorationButtonsLeft()); };
-    auto updateRight = [this, parent]() { parent->decorationButtonsRightChanged(decorationButtonsRight()); };
+    auto updateLeft = [this, parent] { parent->decorationButtonsLeftChanged(decorationButtonsLeft()); };
+    auto updateRight = [this, parent] { parent->decorationButtonsRightChanged(decorationButtonsRight()); };
     connect(m_leftButtons, &QAbstractItemModel::rowsRemoved, this, updateLeft);
     connect(m_leftButtons, &QAbstractItemModel::rowsMoved, this, updateLeft);
     connect(m_leftButtons, &QAbstractItemModel::rowsInserted, this, updateLeft);

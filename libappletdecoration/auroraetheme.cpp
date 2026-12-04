@@ -21,8 +21,7 @@
 
 using namespace Qt::StringLiterals;
 
-static const QString s_auroraeSvgTheme = QStringLiteral("__aurorae__svg__");
-static const QString s_auroraerc = QStringLiteral("auroraerc");
+static constexpr QLatin1StringView s_auroraerc("auroraerc");
 static int i_buttonSizeStep = 4;
 
 AuroraeTheme::AuroraeTheme(QObject *parent) : QObject(parent)
@@ -79,7 +78,7 @@ QString AuroraeTheme::theme() const
     return m_theme;
 }
 
-void AuroraeTheme::setTheme(QString theme)
+void AuroraeTheme::setTheme(const QString &theme)
 {
     if (m_theme == theme || theme.isEmpty())
     {
@@ -141,19 +140,19 @@ void AuroraeTheme::updateAurorae(const QString &themeName)
     const QString name = themeName.section(separator, -1, -1);
     QString path = standardPath("aurorae/themes/" + name);
 
-    if (QFileInfo(path + "/close.svg").exists())
-        m_themeType = "svg";
-    else if (QFileInfo(path + "/close.svgz").exists())
-        m_themeType = "svgz";
-    else if (QFileInfo(path + "/close.png").exists())
-        m_themeType = "png";
-    else
-        m_themeType = "svg";
+    m_themeType = QStringLiteral("svg");
+    if (!QFileInfo::exists(path + "/close.svg"))
+    {
+        if (QFileInfo::exists(path + "/close.svgz"))
+            m_themeType = QStringLiteral("svgz");
+        else if (QFileInfo::exists(path + "/close.png"))
+            m_themeType = QStringLiteral("png");
+    }
 
-    m_hasRestoreButton = QFileInfo(path + "/restore." + m_themeType).exists();
+    m_hasRestoreButton = QFileInfo::exists(path + "/restore." + m_themeType);
 
     m_themeName = name;
-    m_themePath = path;
+    m_themePath = std::move(path);
 }
 
 void AuroraeTheme::loadSettings()

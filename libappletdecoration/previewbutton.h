@@ -77,7 +77,7 @@ class PreviewButtonItem : public QQuickPaintedItem
     void setType(int type);
 
     QString scheme() const;
-    void setScheme(QString scheme);
+    void setScheme(const QString &scheme);
 
     Padding *padding() const;
 

@@ -26,7 +26,7 @@ class SchemesModel : public QAbstractListModel
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    Q_INVOKABLE int indexOf(QString file) const;
+    Q_INVOKABLE int indexOf(const QString &file) const;
     Q_INVOKABLE QColor backgroundOf(const int &index) const;
 
     Q_INVOKABLE QString defaultSchemeFile() const;
@@ -34,7 +34,7 @@ class SchemesModel : public QAbstractListModel
     void initSchemes();
 
   private:
-    void insertSchemeInList(QString file);
+    void insertSchemeInList(const QString &file);
 
   private:
     QString m_defaultSchemeFile;

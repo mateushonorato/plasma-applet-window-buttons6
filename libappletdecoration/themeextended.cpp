@@ -74,7 +74,7 @@ void ExtendedTheme::updateDefaultScheme()
     }
 
     QFile(m_originalSchemePath).copy(defaultFilePath);
-    m_colorsSchemePath = defaultFilePath;
+    m_colorsSchemePath = std::move(defaultFilePath);
 
     updateDefaultSchemeValues();
 

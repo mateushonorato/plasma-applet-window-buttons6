@@ -42,7 +42,7 @@ int ButtonsModel::rowCount(const QModelIndex &parent) const
         return 0;
     }
 
-    return m_buttons.count();
+    return static_cast<int>(m_buttons.count());
 }
 
 static QString buttonToName(KDecoration3::DecorationButtonType type)
@@ -74,6 +74,7 @@ QVariant ButtonsModel::data(const QModelIndex &index, int role) const
     {
         case Qt::DisplayRole: return buttonToName(button);
         case Qt::UserRole: return QVariant::fromValue(int(button));
+        default: break;
     }
 
     return QVariant();
@@ -119,7 +120,8 @@ void ButtonsModel::up(int index)
 
 void ButtonsModel::add(KDecoration3::DecorationButtonType type)
 {
-    beginInsertRows(QModelIndex(), m_buttons.count(), m_buttons.count());
+    const int count = static_cast<int>(m_buttons.count());
+    beginInsertRows(QModelIndex(), count, count);
     m_buttons.append(type);
     endInsertRows();
 }

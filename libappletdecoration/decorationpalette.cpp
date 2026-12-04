@@ -38,7 +38,7 @@ DecorationPalette::DecorationPalette(const QString &colorScheme, QObject *parent
         m_watcher.addPath(m_colorScheme);
     }
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this,
-            [this]()
+            [this]
             {
                 if (!m_colorScheme.isEmpty())
                 {

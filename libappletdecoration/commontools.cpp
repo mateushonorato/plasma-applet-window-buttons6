@@ -12,7 +12,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-QString standardPath(QString subPath, bool localfirst)
+QString standardPath(const QString &subPath, bool localfirst)
 {
     QStringList paths = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
 
@@ -29,7 +29,7 @@ QString standardPath(QString subPath, bool localfirst)
     }
     else
     {
-        for (int i = paths.count() - 1; i >= 0; i--)
+        for (qsizetype i = paths.count() - 1; i >= 0; i--)
         {
             QString ptF = paths[i] + "/" + subPath;
             if (QFileInfo(ptF).exists())
@@ -60,7 +60,7 @@ QStringList standardPaths(bool localfirst)
     {
         QStringList reversed;
 
-        for (int i = paths.count() - 1; i >= 0; i--)
+        for (qsizetype i = paths.count() - 1; i >= 0; i--)
         {
             reversed << paths[i];
         }
@@ -69,7 +69,7 @@ QStringList standardPaths(bool localfirst)
     }
 }
 
-QStringList standardPathsFor(QString subPath, bool localfirst)
+QStringList standardPathsFor(const QString &subPath, bool localfirst)
 {
     QStringList paths = standardPaths(localfirst);
 

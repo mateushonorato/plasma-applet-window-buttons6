@@ -19,7 +19,7 @@ class ButtonsModel : public QAbstractListModel
 {
     Q_OBJECT
   public:
-    explicit ButtonsModel(const QVector<KDecoration3::DecorationButtonType> &buttons, QObject *parent = 0);
+    explicit ButtonsModel(const QVector<KDecoration3::DecorationButtonType> &buttons, QObject *parent = nullptr);
     explicit ButtonsModel(QObject *parent = nullptr);
     virtual ~ButtonsModel();
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;

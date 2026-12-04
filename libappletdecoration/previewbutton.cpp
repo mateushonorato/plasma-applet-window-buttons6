@@ -204,7 +204,7 @@ QString PreviewButtonItem::scheme() const
     return m_scheme;
 }
 
-void PreviewButtonItem::setScheme(QString scheme)
+void PreviewButtonItem::setScheme(const QString &scheme)
 {
     if (m_scheme == scheme)
     {
@@ -405,10 +405,10 @@ QRect PreviewButtonItem::visualGeometry() const
 
 void PreviewButtonItem::syncInternalGeometry()
 {
-    int iWidth = width() - m_padding->left() - m_padding->right();
-    int iHeight = height() - m_padding->top() - m_padding->bottom();
+    const int iWidth = static_cast<int>(width() - m_padding->left() - m_padding->right());
+    const int iHeight = static_cast<int>(height() - m_padding->top() - m_padding->bottom());
 
-    m_fullGeometry = QRect(0, 0, width(), height());
+    m_fullGeometry = QRect(0, 0, static_cast<int>(width()), static_cast<int>(height()));
     m_visualGeometry = QRect(m_localX + m_padding->left(), m_localY + m_padding->top(), iWidth, iHeight);
 
     if (!m_button)
@@ -483,7 +483,7 @@ void PreviewButtonItem::mouseReleaseEvent(QMouseEvent *event)
         return;
     }
 
-    bool inItem{ m_fullGeometry.contains(event->position().x(), event->position().y()) };
+    bool inItem{ m_fullGeometry.contains(static_cast<int>(event->position().x()), static_cast<int>(event->position().y())) };
 
     //! this a workaround in order to send proper coordinates
     //! that confirm the button visual coordinates
@@ -551,11 +551,17 @@ void PreviewButtonItem::hoverMoveEvent(QHoverEvent *event)
         return;
     }
 
-    QPoint newPos(qBound((double) m_visualGeometry.left(), m_visualGeometry.left() + event->position().x(), (double) m_visualGeometry.right()),
-                  qBound((double) m_visualGeometry.top(), m_visualGeometry.top() + event->position().y(), (double) m_visualGeometry.bottom()));
+    auto clampToVisualGeometry = [this](const QPointF &pos)
+    {
+        const int x =
+            static_cast<int>(qBound(static_cast<double>(m_visualGeometry.left()), m_visualGeometry.left() + pos.x(), static_cast<double>(m_visualGeometry.right())));
+        const int y =
+            static_cast<int>(qBound(static_cast<double>(m_visualGeometry.top()), m_visualGeometry.top() + pos.y(), static_cast<double>(m_visualGeometry.bottom())));
+        return QPoint(x, y);
+    };
 
-    QPoint oldPos(qBound((double) m_visualGeometry.left(), m_visualGeometry.left() + event->oldPosF().x(), (double) m_visualGeometry.right()),
-                  qBound((double) m_visualGeometry.top(), m_visualGeometry.top() + event->oldPosF().y(), (double) m_visualGeometry.bottom()));
+    const QPoint newPos = clampToVisualGeometry(event->position());
+    const QPoint oldPos = clampToVisualGeometry(event->oldPosF());
 
     //! this a workaround in order to send proper coordinates
     //! that confirm the button visual coordinates
