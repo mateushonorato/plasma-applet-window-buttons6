@@ -113,7 +113,7 @@ Rectangle {
     }
 
     SystemPalette {
-        id: palette
+        id: systemPalette
     }
 
     ListView {
@@ -198,7 +198,7 @@ Rectangle {
             color: {
                 if (listView.currentIndex === index) {
                     if (index !== listView.splitterIndex)
-                        return palette.highlight;
+                        return systemPalette.highlight;
                     else
                         return "#25ff0000";
                 }
@@ -272,8 +272,8 @@ Rectangle {
                 width: 4
                 border.width: 1
                 anchors.left: parent.left
-                color: palette.highlight
-                border.color: palette.highlight
+                color: systemPalette.highlight
+                border.color: systemPalette.highlight
                 visible: buttonType === AppletDecoration.Types.Custom
                 opacity: 0.75
             }
@@ -317,7 +317,7 @@ Rectangle {
             color: {
                 if (listView.currentIndex === index) {
                     if (index !== listView.splitterIndex)
-                        return palette.highlight;
+                        return systemPalette.highlight;
                     else
                         return "#25ff0000";
                 }
@@ -372,8 +372,8 @@ Rectangle {
                 height: parent.height
                 width: 4
                 border.width: 1
-                color: palette.highlight
-                border.color: palette.highlight
+                color: systemPalette.highlight
+                border.color: systemPalette.highlight
                 visible: buttonType === AppletDecoration.Types.Custom
                 opacity: 0.75
             }

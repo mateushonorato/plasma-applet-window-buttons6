@@ -88,10 +88,6 @@ KCM.SimpleKCM {
         readonly property bool isActive: selectedScheme === "_plasmatheme_"
     }
 
-    SystemPalette {
-        id: palette
-    }
-
     ColumnLayout {
         id: mainColumn
 

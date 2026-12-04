@@ -18,7 +18,7 @@ Item {
     readonly property int verticalSubHeight: Math.max(0, height - (button.height / 2))
 
     SystemPalette {
-        id: palette
+        id: systemPalette
     }
 
     ColumnLayout {
@@ -34,7 +34,7 @@ Item {
             Layout.minimumHeight: 3
             Layout.maximumWidth: Layout.minimumWidth
             Layout.maximumHeight: Layout.minimumHeight
-            color: palette.text
+            color: systemPalette.text
         }
 
         Rectangle {
@@ -43,14 +43,14 @@ Item {
             Layout.minimumHeight: verticalSubHeight
             Layout.maximumWidth: Layout.minimumWidth
             Layout.maximumHeight: Layout.minimumHeight
-            color: palette.text
+            color: systemPalette.text
         }
 
         Kirigami.Icon {
             id: button
 
-            width: 24
-            height: 24
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
             source: locked ? "lock" : "unlock"
         }
 
@@ -60,7 +60,7 @@ Item {
             Layout.minimumHeight: verticalSubHeight
             Layout.maximumWidth: Layout.minimumWidth
             Layout.maximumHeight: Layout.minimumHeight
-            color: palette.text
+            color: systemPalette.text
         }
 
         Rectangle {
@@ -68,7 +68,7 @@ Item {
             Layout.minimumHeight: subRectTop.Layout.minimumHeight
             Layout.maximumWidth: Layout.minimumWidth
             Layout.maximumHeight: Layout.minimumHeight
-            color: palette.text
+            color: systemPalette.text
         }
 
     }
