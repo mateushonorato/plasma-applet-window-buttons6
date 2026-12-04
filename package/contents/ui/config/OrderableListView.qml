@@ -14,13 +14,6 @@ import QtQuick.Layouts
 import org.kde.appletdecoration as AppletDecoration
 
 Rectangle {
-    /*Rectangle{
-        anchors.fill: parent
-        color: "transparent"
-        border.color: "red"
-        border.width: 1
-    }*/
-
     id: listContent
 
     property int orientation

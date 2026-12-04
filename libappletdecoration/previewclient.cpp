@@ -17,13 +17,10 @@
 #include <QModelIndex>
 
 PreviewClient::PreviewClient(KDecoration3::DecoratedWindow *c, KDecoration3::Decoration *decoration)
-    : QObject(decoration), DecoratedWindowPrivate(c, decoration), m_icon(QIcon::fromTheme(QStringLiteral("start-here-kde"))),
-      m_iconName(m_icon.name())
-      //  , m_palette(new KWin::Decoration::DecorationPalette(QStringLiteral("kdeglobals")))
-      ,
-      m_active(true), m_closeable(true), m_keepBelow(false), m_keepAbove(false), m_maximizable(true), m_maximizedHorizontally(false), m_maximizedVertically(false),
-      m_minimizable(true), m_modal(false), m_movable(true), m_resizable(true), m_shadeable(true), m_shaded(false), m_providesContextHelp(false), m_desktop(1), m_width(0),
-      m_height(0), m_bordersTopEdge(false), m_bordersLeftEdge(false), m_bordersRightEdge(false), m_bordersBottomEdge(false)
+    : QObject(decoration), DecoratedWindowPrivate(c, decoration), m_icon(QIcon::fromTheme(QStringLiteral("start-here-kde"))), m_iconName(m_icon.name()), m_active(true),
+      m_closeable(true), m_keepBelow(false), m_keepAbove(false), m_maximizable(true), m_maximizedHorizontally(false), m_maximizedVertically(false), m_minimizable(true),
+      m_modal(false), m_movable(true), m_resizable(true), m_shadeable(true), m_shaded(false), m_providesContextHelp(false), m_desktop(1), m_width(0), m_height(0),
+      m_bordersTopEdge(false), m_bordersLeftEdge(false), m_bordersRightEdge(false), m_bordersBottomEdge(false)
 {
     connect(this, &PreviewClient::captionChanged, c, &KDecoration3::DecoratedWindow::captionChanged);
     connect(this, &PreviewClient::activeChanged, c, &KDecoration3::DecoratedWindow::activeChanged);
@@ -35,19 +32,16 @@ PreviewClient::PreviewClient(KDecoration3::DecoratedWindow *c, KDecoration3::Dec
     connect(this, &PreviewClient::maximizedVerticallyChanged, c, &KDecoration3::DecoratedWindow::maximizedVerticallyChanged);
     connect(this, &PreviewClient::maximizedHorizontallyChanged, c, &KDecoration3::DecoratedWindow::maximizedHorizontallyChanged);
     connect(this, &PreviewClient::minimizableChanged, c, &KDecoration3::DecoratedWindow::minimizeableChanged);
-    //         connect(this, &PreviewClient::modalChanged, c, &DecoratedWindow::modalChanged);
     connect(this, &PreviewClient::movableChanged, c, &KDecoration3::DecoratedWindow::moveableChanged);
     connect(this, &PreviewClient::onAllDesktopsChanged, c, &KDecoration3::DecoratedWindow::onAllDesktopsChanged);
     connect(this, &PreviewClient::resizableChanged, c, &KDecoration3::DecoratedWindow::resizeableChanged);
     connect(this, &PreviewClient::shadeableChanged, c, &KDecoration3::DecoratedWindow::shadeableChanged);
     connect(this, &PreviewClient::shadedChanged, c, &KDecoration3::DecoratedWindow::shadedChanged);
     connect(this, &PreviewClient::providesContextHelpChanged, c, &KDecoration3::DecoratedWindow::providesContextHelpChanged);
-    //    connect(this, &PreviewClient::onAllDesktopsChanged,         c, &KDecoration3::DecoratedWindow::onAllDesktopsChanged);
     connect(this, &PreviewClient::widthChanged, c, &KDecoration3::DecoratedWindow::widthChanged);
     connect(this, &PreviewClient::heightChanged, c, &KDecoration3::DecoratedWindow::heightChanged);
     connect(this, &PreviewClient::iconChanged, c, &KDecoration3::DecoratedWindow::iconChanged);
     connect(this, &PreviewClient::paletteChanged, c, &KDecoration3::DecoratedWindow::paletteChanged);
-    //         connect(this, &PreviewClient::, c, &DecoratedWindow::);
     connect(this, &PreviewClient::maximizedVerticallyChanged, this, [this] { emit maximizedChanged(isMaximized()); });
     connect(this, &PreviewClient::maximizedHorizontallyChanged, this, [this] { emit maximizedChanged(isMaximized()); });
     connect(this, &PreviewClient::iconNameChanged, this,
@@ -57,9 +51,6 @@ PreviewClient::PreviewClient(KDecoration3::DecoratedWindow *c, KDecoration3::Dec
                 emit iconChanged(m_icon);
             });
     connect(this, &PreviewClient::desktopChanged, this, [this](int) { emit onAllDesktopsChanged(isOnAllDesktops()); });
-    /* connect(m_palette, &KWin::Decoration::DecorationPalette::changed, [this]() {
-         emit paletteChanged(m_palette->palette());
-     });*/
     auto emitEdgesChanged = [this, c] { c->adjacentScreenEdgesChanged(adjacentScreenEdges()); };
     connect(this, &PreviewClient::bordersTopEdgeChanged, this, emitEdgesChanged);
     connect(this, &PreviewClient::bordersLeftEdgeChanged, this, emitEdgesChanged);

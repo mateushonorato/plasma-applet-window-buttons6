@@ -200,7 +200,6 @@ void SchemeColors::updateScheme()
     KConfigGroup wmGroup = KConfigGroup(filePtr, u"WM"_s);
     KConfigGroup selGroup = KConfigGroup(filePtr, u"Colors:Selection"_s);
     KConfigGroup viewGroup = KConfigGroup(filePtr, u"Colors:View"_s);
-    // KConfigGroup windowGroup = KConfigGroup(filePtr, "Colors:Window");
     KConfigGroup buttonGroup = KConfigGroup(filePtr, u"Colors:Button"_s);
 
     if (!m_basedOnPlasmaTheme)

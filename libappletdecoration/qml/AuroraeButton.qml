@@ -93,17 +93,6 @@ MouseArea {
 
     }
 
-    //! monochromize icon
-    Loader {
-        // sourceComponent:    ColorOverlay {
-        //     color: monochromeIconsColor
-        //     source: svgNormalItem
-        // }
-
-        anchors.fill: svgNormalItem
-        active: monochromeIconsEnabled
-    }
-
     // hovered icon
     KSvg.SvgItem {
         id: svgHoveredItem
@@ -126,17 +115,6 @@ MouseArea {
             elementId: svgHoveredElementId
         }
 
-    }
-
-    //! monochromize icon
-    Loader {
-        // sourceComponent:    ColorOverlay {
-        //     color: monochromeIconsColor
-        //     source: svgHoveredItem
-        // }
-
-        anchors.fill: svgHoveredItem
-        active: monochromeIconsEnabled && svgHoveredItem.opacity > 0
     }
 
 }

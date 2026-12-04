@@ -30,7 +30,6 @@ KCM.SimpleKCM {
     property alias cfg_lengthFirstMargin: lengthFirstSpn.value
     property alias cfg_lengthLastMargin: lengthLastSpn.value
     property alias cfg_lengthMarginsLock: lockItem.locked
-    //property var title
     // used as bridge to communicate properly between configuration and ui
     property bool useCurrent
     property string selectedPlugin
