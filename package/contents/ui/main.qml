@@ -99,6 +99,17 @@ PlasmoidItem {
     property bool hasMaximizedButton: false
     property bool hasKeepAboveButton: false
     readonly property Item lastActiveTaskItem: windowInfoLoader.item ? windowInfoLoader.item.lastActiveTaskItem : null
+    readonly property bool isButtonActive: {
+        //!   FIXME-TEST PERIOD: Disabled because it shows an error from c++ theme when its value is changed
+        //!   and breaks in some cases the buttons coloring through the schemeFile
+        // Per-screen: when perScreenActive is on and a local window is shown,
+        // keep buttons bright even if global focus moved to another screen.
+        const perScreenLocalContext = root.perScreenActive && root.existsWindowShown;
+        if (!root.lastActiveTaskItem || root.blocksInactiveWindowActions || (!perScreenLocalContext && root.inactiveStateEnabled && root.existsWindowShown && !root.isLastActiveWindowActive && !root.dimsInactiveWindowActions))
+            return false;
+
+        return true;
+    }
     // START decoration properties
     property string currentPlugin: plasmoid.configuration.useCurrentDecoration || !selectedDecorationExists ? decorations.currentPlugin : plasmoid.configuration.selectedPlugin
     property string currentTheme: plasmoid.configuration.useCurrentDecoration || !selectedDecorationExists ? decorations.currentTheme : plasmoid.configuration.selectedTheme
@@ -172,6 +183,29 @@ PlasmoidItem {
             return Easing.InQuart;
 
         return Easing.InQuint;
+    }
+
+    function isButtonVisible(btnType) {
+        if (root.visibility === AppletDecoration.Types.AlwaysVisible || root.inEditMode)
+            return true;
+
+        if (btnType === AppletDecoration.Types.Close)
+            return root.isLastActiveWindowClosable;
+        else if (btnType === AppletDecoration.Types.Maximize)
+            return root.isLastActiveWindowMaximizable;
+        else if (btnType === AppletDecoration.Types.Minimize)
+            return root.isLastActiveWindowMinimizable;
+        else if (btnType === AppletDecoration.Types.OnAllDesktops)
+            return root.isLastActiveWindowVirtualDesktopsChangeable;
+        return true;
+    }
+
+    function firstButtonPadding(buttonIndex) {
+        return buttonIndex === 0 ? root.lengthFirstMargin : root.lengthMidPadding;
+    }
+
+    function lastButtonPadding(buttonIndex) {
+        return buttonIndex >= 0 && buttonIndex === buttonsRepeater.count - 1 ? root.lengthLastMargin : root.lengthMidPadding;
     }
 
     clip: true
@@ -312,32 +346,9 @@ PlasmoidItem {
         AppletDecoration.Button {
             id: cButton
 
-            readonly property bool isVisible: {
-                if (visibility === AppletDecoration.Types.AlwaysVisible || inEditMode)
-                    return true;
-
-                if (type === AppletDecoration.Types.Close)
-                    return root.isLastActiveWindowClosable;
-                else if (type === AppletDecoration.Types.Maximize)
-                    return root.isLastActiveWindowMaximizable;
-                else if (type === AppletDecoration.Types.Minimize)
-                    return root.isLastActiveWindowMinimizable;
-                else if (type === AppletDecoration.Types.OnAllDesktops)
-                    return root.isLastActiveWindowVirtualDesktopsChangeable;
-                return true;
-            }
-            readonly property int firstPadding: {
-                if (index === 0)
-                    return lengthFirstMargin;
-                else
-                    return lengthMidPadding;
-            }
-            readonly property int lastPadding: {
-                if (index >= 0 && index === buttonsRepeater.count - 1)
-                    return lengthLastMargin;
-                else
-                    return lengthMidPadding;
-            }
+            readonly property bool isVisible: root.isButtonVisible(buttonType)
+            readonly property int firstPadding: root.firstButtonPadding(index)
+            readonly property int lastPadding: root.lastButtonPadding(index)
 
             width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + padding.left + padding.right : buttonsArea.buttonThickness + 2 * thickPadding
             height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * thickPadding : buttonsArea.buttonThickness + padding.top + padding.bottom
@@ -345,17 +356,7 @@ PlasmoidItem {
             sharedDecoration: sharedDecorationItem
             scheme: root.currentScheme
             type: buttonType
-            isActive: {
-                //!   FIXME-TEST PERIOD: Disabled because it shows an error from c++ theme when its value is changed
-                //!   and breaks in some cases the buttons coloring through the schemeFile
-                // Per-screen: when perScreenActive is on and a local window is shown,
-                // keep buttons bright even if global focus moved to another screen.
-                var perScreenLocalContext = root.perScreenActive && root.existsWindowShown;
-                if (!root.lastActiveTaskItem || root.blocksInactiveWindowActions || (!perScreenLocalContext && root.inactiveStateEnabled && root.existsWindowShown && !root.isLastActiveWindowActive && !root.dimsInactiveWindowActions))
-                    return false;
-
-                return true;
-            }
+            isActive: root.isButtonActive
             isOnAllDesktops: root.isLastActiveWindowPinned
             isMaximized: root.isLastActiveWindowMaximized
             isKeepAbove: root.isLastActiveWindowKeepAbove
@@ -385,32 +386,9 @@ PlasmoidItem {
         AppletDecoration.AuroraeButton {
             id: aButton
 
-            readonly property int firstPadding: {
-                if (index === 0)
-                    return lengthFirstMargin;
-                else
-                    return lengthMidPadding;
-            }
-            readonly property int lastPadding: {
-                if (index >= 0 && index === buttonsRepeater.count - 1)
-                    return lengthLastMargin;
-                else
-                    return lengthMidPadding;
-            }
-            readonly property bool isVisible: {
-                if (visibility === AppletDecoration.Types.AlwaysVisible || inEditMode)
-                    return true;
-
-                if (buttonType === AppletDecoration.Types.Close)
-                    return root.isLastActiveWindowClosable;
-                else if (buttonType === AppletDecoration.Types.Maximize)
-                    return root.isLastActiveWindowMaximizable;
-                else if (buttonType === AppletDecoration.Types.Minimize)
-                    return root.isLastActiveWindowMinimizable;
-                else if (buttonType === AppletDecoration.Types.OnAllDesktops)
-                    return root.isLastActiveWindowVirtualDesktopsChangeable;
-                return true;
-            }
+            readonly property int firstPadding: root.firstButtonPadding(index)
+            readonly property int lastPadding: root.lastButtonPadding(index)
+            readonly property bool isVisible: root.isButtonVisible(buttonType)
 
             width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? (auroraeTheme ? auroraeTheme.buttonRatio : 1.0) * buttonsArea.buttonThickness + leftPadding + rightPadding : buttonsArea.buttonThickness + 2 * thickPadding
             height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * thickPadding : buttonsArea.buttonThickness + topPadding + bottomPadding
@@ -418,17 +396,7 @@ PlasmoidItem {
             rightPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? lastPadding : thickPadding
             topPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? thickPadding : firstPadding
             bottomPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? thickPadding : lastPadding
-            isActive: {
-                //!   FIXME-TEST PERIOD: Disabled because it shows an error from c++ theme when its value is changed
-                //!   and breaks in some cases the buttons coloring through the schemeFile
-                // Per-screen: when perScreenActive is on and a local window is shown,
-                // keep buttons bright even if global focus moved to another screen.
-                var perScreenLocalContext = root.perScreenActive && root.existsWindowShown;
-                if (!root.lastActiveTaskItem || root.blocksInactiveWindowActions || (!perScreenLocalContext && root.inactiveStateEnabled && root.existsWindowShown && !root.isLastActiveWindowActive && !root.dimsInactiveWindowActions))
-                    return false;
-
-                return true;
-            }
+            isActive: root.isButtonActive
             isOnAllDesktops: root.isLastActiveWindowPinned
             isMaximized: root.isLastActiveWindowMaximized
             isKeepAbove: root.isLastActiveWindowKeepAbove

@@ -225,18 +225,26 @@ assert.doesNotMatch(
   'main.qml must not keep unused maximizedWindowVisibility property'
 );
 
-// Both button delegates (Breeze pluginButton and AuroraeButton) must guard
-// their isActive state using perScreenLocalContext to prevent theme color glitches.
-const isActiveMatches = mainQml.match(/isActive:\s*\{[^}]*perScreenLocalContext[^}]*\}/g);
-assert.ok(
-  isActiveMatches && isActiveMatches.length >= 2,
-  'both button delegates (pluginButton and auroraeButton) must guard isActive with perScreenLocalContext'
+// Shared root.isButtonActive and both button delegates (Breeze pluginButton and AuroraeButton)
+// must guard their isActive state using perScreenLocalContext to prevent theme color glitches.
+const isButtonActiveMatch = mainQml.match(/readonly property bool isButtonActive:\s*\{([\s\S]*?)\n    \}/);
+assert.ok(isButtonActiveMatch, 'main.qml must define readonly property bool isButtonActive block');
+const isButtonActiveExpr = isButtonActiveMatch[1];
+assert.match(
+  isButtonActiveExpr,
+  /(?:var|const) perScreenLocalContext = root\.perScreenActive && root\.existsWindowShown/,
+  'isButtonActive perScreenLocalContext must equal root.perScreenActive && root.existsWindowShown'
+);
+assert.match(
+  isButtonActiveExpr,
+  /!root\.lastActiveTaskItem \|\| root\.blocksInactiveWindowActions \|\| \(!perScreenLocalContext && root\.inactiveStateEnabled && root\.existsWindowShown && !root\.isLastActiveWindowActive && !root\.dimsInactiveWindowActions\)/,
+  'isButtonActive must guard inactive state with perScreenLocalContext'
 );
 
-assert.match(
-  mainQml,
-  /var perScreenLocalContext = root\.perScreenActive && root\.existsWindowShown/,
-  'perScreenLocalContext must equal root.perScreenActive && root.existsWindowShown'
+const isActiveMatches = mainQml.match(/isActive:\s*root\.isButtonActive\b/g);
+assert.ok(
+  isActiveMatches && isActiveMatches.length >= 2,
+  'both button delegates (pluginButton and auroraeButton) must bind isActive to root.isButtonActive'
 );
 
 // --- Section 2: Button Model Serialization & Action Mapping (tools.js) ---
