@@ -218,7 +218,6 @@ KCM.SimpleKCM {
 
                     from: 40
                     to: 100
-                    // suffix: " %"
                     enabled: !(auroraeThemeEngine.isEnabled && decorationMetricsChk.checked)
                 }
 
@@ -234,7 +233,6 @@ KCM.SimpleKCM {
 
                     from: 0
                     to: 24
-                    // suffix: " " + i18nc("pixels","px.")
                     enabled: !(auroraeThemeEngine.isEnabled && decorationMetricsChk.checked)
                 }
 
@@ -267,8 +265,6 @@ KCM.SimpleKCM {
                 }
 
                 QQC2.SpinBox {
-                    // suffix: " " + i18nc("pixels","px.")
-
                     id: lengthFirstSpn
 
                     property int lastValue: -1
@@ -292,7 +288,6 @@ KCM.SimpleKCM {
 
                     from: 0
                     to: 24
-                    // suffix: " " + i18nc("pixels","px.")
                     enabled: !lockItem.locked
                 }
 

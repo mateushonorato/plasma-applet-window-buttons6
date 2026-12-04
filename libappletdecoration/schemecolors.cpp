@@ -12,7 +12,6 @@
 #include "commontools.h"
 
 #include <KConfigGroup>
-#include <KDirWatch>
 #include <KSharedConfig>
 #include <QDebug>
 #include <QDir>
@@ -29,17 +28,6 @@ SchemeColors::SchemeColors(QObject *parent, const QString &scheme, bool plasmaTh
     {
         setSchemeFile(pSchemeFile);
         m_schemeName = schemeName(pSchemeFile);
-
-        //! track scheme file for changes
-
-        //! do not create so many trackers
-        /*KDirWatch::self()->addFile(m_schemeFile);
-
-        connect(KDirWatch::self(), &KDirWatch::dirty, this, [ & ](const QString & path) {
-            if (path == m_schemeFile) {
-                updateScheme();
-            }
-        });*/
     }
 
     updateScheme();
