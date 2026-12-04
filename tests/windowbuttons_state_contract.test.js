@@ -3,6 +3,7 @@
 
 /*
  * SPDX-FileCopyrightText: 2024 Christian Tallner <chrtall@gmx.de>
+ * SPDX-FileCopyrightText: 2026 Mateus Honorato <mateush.honorato@gmail.com>
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
