@@ -12,12 +12,11 @@
 
 #include "decorationpalette.h"
 
+#include <KDecoration3/Decoration>
 #include <KDecoration3/Private/DecoratedWindowPrivate>
 #include <QObject>
 #include <QPalette>
 #include <QPointer>
-#include <config-decoration.h>
-#include <KDecoration3/Decoration>
 
 class QAbstractItemModel;
 

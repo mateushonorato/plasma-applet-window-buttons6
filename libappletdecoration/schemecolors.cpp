@@ -16,7 +16,6 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
-#include <config-decoration.h>
 
 using namespace Qt::StringLiterals;
 

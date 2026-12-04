@@ -27,14 +27,5 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Config Declar
 find_package(Plasma "6.4" REQUIRED)
 find_package(KDecoration3 ${KDecoration3_MIN_VERSION} REQUIRED)
 
-set(KDecoration3_VERSION_MAJOR ${KDecoration3_VERSION_MAJOR})
-set(KDecoration3_VERSION_MINOR ${KDecoration3_VERSION_MINOR})
-
-message(STATUS "KDecoration3 VERSION MAJOR : ${KDecoration3_VERSION_MAJOR}")
-message(STATUS "KDecoration3 VERSION MINOR : ${KDecoration3_VERSION_MINOR}")
-
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/libappletdecoration/config-decoration.h.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/libappletdecoration/config-decoration.h)
-
 add_subdirectory(libappletdecoration)
 plasma_install_package(package org.kde.windowbuttons)

@@ -5,13 +5,15 @@
  *
  *  SPDX-License-Identifier: GPL-2.0-or-later
 */
-#include <KConfig>
-#include <KConfigGroup>
-#include <QObject>
-#include "kwin_interface.h"
+
 #ifndef APPLET_WINDOWBUTTONS_KWINCONFIG_H
 #define APPLET_WINDOWBUTTONS_KWINCONFIG_H
 
+#include "kwin_interface.h"
+
+#include <KConfig>
+#include <KConfigGroup>
+#include <QObject>
 
 class KWinConfig : public QObject
 {
