@@ -280,6 +280,8 @@ KCM.SimpleKCM {
             QQC2.ToolButton {
                 id: helpBtn
 
+                property bool tooltipPinned: false
+
                 icon.name: "help-contextual"
                 text: "?"
                 display: icon.name ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextOnly
@@ -287,12 +289,17 @@ KCM.SimpleKCM {
                 anchors.rightMargin: Kirigami.Units.smallSpacing
                 anchors.top: ignoredWindowClassesScrollView.top
                 anchors.topMargin: form.wideMode ? Kirigami.Units.gridUnit * 1.25 : 0
-                onClicked: helpTooltip.visible = !helpTooltip.visible
+                onClicked: tooltipPinned = !tooltipPinned
+                onActiveFocusChanged: {
+                    if (!activeFocus)
+                        tooltipPinned = false;
+
+                }
 
                 QQC2.ToolTip {
                     id: helpTooltip
 
-                    visible: helpBtn.hovered || helpBtn.pressed
+                    visible: helpBtn.tooltipPinned || helpBtn.hovered || helpBtn.pressed
                     delay: 200
                     timeout: 10000
                     text: i18n("Specify one window class pattern per line.\n\n" + "Exact match:\nBy default window classes are matched exactly.\nExample: org.kde.dolphin matches only Dolphin.\n\n" + "Regex match:\nIf wrapped with / window classes are matched by regular expression.\nExample: /^org\\.kde\\..*/ matches all KDE applications.\n\n" + "Empty match:\nUse the special value $blank to match empty window classes.")
