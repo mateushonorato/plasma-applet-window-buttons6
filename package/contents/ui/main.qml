@@ -205,13 +205,19 @@ PlasmoidItem {
     }
 
     Connections {
+        function onPluginChanged() {
+            initButtons();
+        }
+
         target: bridgeItem
-        onPluginChanged: initButtons()
     }
 
     Connections {
+        function onCountChanged() {
+            discoverButtons();
+        }
+
         target: buttonsRepeater
-        onCountChanged: discoverButtons()
     }
 
     ListModel {
