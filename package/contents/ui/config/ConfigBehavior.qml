@@ -280,29 +280,48 @@ KCM.SimpleKCM {
             QQC2.ToolButton {
                 id: helpBtn
 
-                property bool tooltipPinned: false
-
                 icon.name: "help-contextual"
                 text: "?"
                 display: icon.name ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextOnly
+                checked: helpPopup.opened
+                Accessible.name: i18n("Show help for window class matching")
+                Accessible.description: helpText.text
                 anchors.right: form.wideMode ? ignoredWindowClassesScrollView.left : ignoredWindowClassesScrollView.right
                 anchors.rightMargin: Kirigami.Units.smallSpacing
                 anchors.top: ignoredWindowClassesScrollView.top
                 anchors.topMargin: form.wideMode ? Kirigami.Units.gridUnit * 1.25 : 0
-                onClicked: tooltipPinned = !tooltipPinned
-                onActiveFocusChanged: {
-                    if (!activeFocus)
-                        tooltipPinned = false;
-
+                onClicked: {
+                    if (helpPopup.opened)
+                        helpPopup.close();
+                    else
+                        helpPopup.open();
                 }
 
-                QQC2.ToolTip {
-                    id: helpTooltip
+                QQC2.Popup {
+                    id: helpPopup
 
-                    visible: helpBtn.tooltipPinned || helpBtn.hovered || helpBtn.pressed
-                    delay: 200
-                    timeout: 10000
-                    text: i18n("Specify one window class pattern per line.\n\n" + "Exact match:\nBy default window classes are matched exactly.\nExample: org.kde.dolphin matches only Dolphin.\n\n" + "Regex match:\nIf wrapped with / window classes are matched by regular expression.\nExample: /^org\\.kde\\..*/ matches all KDE applications.\n\n" + "Empty match:\nUse the special value $blank to match empty window classes.")
+                    readonly property int maxAvailableWidth: form.wideMode
+                        ? ignoredWindowClassesScrollView.width
+                        : ignoredWindowClassesScrollView.width - helpBtn.width - Kirigami.Units.smallSpacing * 2
+
+                    parent: helpBtn
+                    focus: true
+                    x: form.wideMode ? helpBtn.width + Kirigami.Units.smallSpacing : -width - Kirigami.Units.smallSpacing
+                    y: 0
+                    width: Math.min(helpText.implicitWidth + leftPadding + rightPadding, Kirigami.Units.gridUnit * 22, Math.max(Kirigami.Units.gridUnit * 10, maxAvailableWidth))
+                    margins: Kirigami.Units.smallSpacing
+                    padding: Kirigami.Units.mediumSpacing
+                    closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
+                    Kirigami.Theme.colorSet: Kirigami.Theme.Tooltip
+                    Kirigami.Theme.inherit: false
+
+                    contentItem: QQC2.Label {
+                        id: helpText
+
+                        wrapMode: Text.Wrap
+                        text: i18n("Specify one window class pattern per line.\n\n" + "Exact match:\nBy default window classes are matched exactly.\nExample: org.kde.dolphin matches only Dolphin.\n\n" + "Regex match:\nIf wrapped with / window classes are matched by regular expression.\nExample: /^org\\.kde\\..*/ matches all KDE applications.\n\n" + "Empty match:\nUse the special value $blank to match empty window classes.")
+                    }
+
                 }
 
             }
