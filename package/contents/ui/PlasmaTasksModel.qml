@@ -6,11 +6,12 @@
 *  SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-import QtQml.Models 2.2
-import QtQuick 2.7
-import org.kde.plasma.core 2.0 as PlasmaCore
-import org.kde.plasma.plasmoid 2.0
-import org.kde.taskmanager 0.1 as TaskManager
+pragma ComponentBehavior: Bound
+
+import QtQml.Models
+import QtQuick
+import org.kde.plasma.plasmoid
+import org.kde.taskmanager as TaskManager
 
 Item {
     id: plasmaTasksItem
@@ -19,11 +20,11 @@ Item {
     property bool perScreenActive: (typeof plasmoid !== "undefined" && plasmoid) ? plasmoid.configuration.perScreenActive : false
     property rect screenGeometry: (typeof plasmoid !== "undefined" && plasmoid && plasmoid.containment) ? plasmoid.containment.screenGeometry : Qt.rect(0, 0, 0, 0)
     readonly property var ignoredClassesList: {
-        var raw = (typeof plasmoid !== "undefined" && plasmoid) ? (plasmoid.configuration.ignoredWindowClasses || "") : "";
-        var lines = raw.split(/\r?\n/);
-        var list = [];
-        for (var i = 0; i < lines.length; ++i) {
-            var trimmed = lines[i].trim();
+        const raw = (typeof plasmoid !== "undefined" && plasmoid) ? (plasmoid.configuration.ignoredWindowClasses || "") : "";
+        const lines = raw.split(/\r?\n/);
+        const list = [];
+        for (let i = 0; i < lines.length; ++i) {
+            const trimmed = lines[i].trim();
             if (trimmed.length > 0)
                 list.push(trimmed);
 
@@ -51,12 +52,12 @@ Item {
         if (!ignoredClassesList || ignoredClassesList.length === 0)
             return false;
 
-        var id = (appId || "");
-        var name = (appName || "");
-        var idLower = id.toLowerCase();
-        var nameLower = name.toLowerCase();
-        for (var i = 0; i < ignoredClassesList.length; ++i) {
-            var pattern = ignoredClassesList[i];
+        const id = (appId || "");
+        const name = (appName || "");
+        const idLower = id.toLowerCase();
+        const nameLower = name.toLowerCase();
+        for (let i = 0; i < ignoredClassesList.length; ++i) {
+            const pattern = ignoredClassesList[i];
             if (pattern === "$blank") {
                 if (id === "" && name === "")
                     return true;
@@ -64,19 +65,19 @@ Item {
                 continue;
             }
             if (pattern.length >= 2 && pattern.startsWith("/") && pattern.endsWith("/")) {
-                var regexStr = pattern.slice(1, -1);
+                const regexStr = pattern.slice(1, -1);
                 if (regexStr.length > 0) {
                     try {
-                        var regex = new RegExp(regexStr, "i");
+                        const regex = new RegExp(regexStr, "i");
                         if (regex.test(id) || regex.test(name))
                             return true;
 
-                    } catch (e) {
+                    } catch (_e) {
                     }
                 }
                 continue;
             }
-            var patLower = pattern.toLowerCase();
+            const patLower = pattern.toLowerCase();
             if (idLower === patLower || nameLower === patLower)
                 return true;
 
@@ -110,9 +111,9 @@ Item {
     }
 
     function bestShownTaskItem() {
-        var bestTask = null;
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var task = tasksRepeater.itemAt(i);
+        let bestTask = null;
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
             if (!task || task.isMinimized || task.isIgnored)
                 continue;
 
@@ -124,9 +125,9 @@ Item {
     }
 
     function maximizedTaskItem() {
-        var bestTask = null;
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var task = tasksRepeater.itemAt(i);
+        let bestTask = null;
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
             if (!task || !task.isMaximized || task.isMinimized || task.isIgnored)
                 continue;
 
@@ -138,9 +139,9 @@ Item {
     }
 
     function borderlessTaskItem(maximizedOnly) {
-        var bestTask = null;
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var task = tasksRepeater.itemAt(i);
+        let bestTask = null;
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
             if (!task || !task.hasNoBorder || task.isMinimized || task.isIgnored || (maximizedOnly && !task.isMaximized))
                 continue;
 
@@ -152,9 +153,9 @@ Item {
     }
 
     function topmostMaximizedTaskItem() {
-        var bestTask = null;
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var task = tasksRepeater.itemAt(i);
+        let bestTask = null;
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
             if (!task || !task.isMaximized || task.isMinimized)
                 continue;
 
@@ -170,7 +171,7 @@ Item {
         lastMaximizedTaskItem = maximizedTaskItem();
         lastBorderlessTaskItem = borderlessTaskItem(false);
         existsMaximizedWindow = lastMaximizedTaskItem !== null;
-        var topMax = topmostMaximizedTaskItem();
+        const topMax = topmostMaximizedTaskItem();
         if (topMax && topMax.isIgnored) {
             targetTaskItem = null;
             return ;
@@ -179,7 +180,7 @@ Item {
             targetTaskItem = activeTaskItem;
             return ;
         }
-        var borderlessMaximizedTaskItem = borderlessTaskItem(true);
+        const borderlessMaximizedTaskItem = borderlessTaskItem(true);
         if (borderlessMaximizedTaskItem) {
             targetTaskItem = borderlessMaximizedTaskItem;
             return ;
@@ -196,8 +197,8 @@ Item {
     }
 
     function activeTask() {
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var task = tasksRepeater.itemAt(i);
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
             if (task && task.isActive && !task.isIgnored)
                 return task;
 
@@ -206,8 +207,8 @@ Item {
     }
 
     function rawActiveTask() {
-        for (var i = 0; i < tasksRepeater.count; ++i) {
-            var task = tasksRepeater.itemAt(i);
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const task = tasksRepeater.itemAt(i);
             if (task && task.isActive)
                 return task;
 
@@ -221,35 +222,35 @@ Item {
     }
 
     function toggleMaximized() {
-        var task = actionTargetTaskItem();
+        const task = actionTargetTaskItem();
         if (task)
             task.toggleMaximized();
 
     }
 
     function toggleMinimized() {
-        var task = actionTargetTaskItem();
+        const task = actionTargetTaskItem();
         if (task)
             task.toggleMinimized();
 
     }
 
     function toggleClose() {
-        var task = actionTargetTaskItem();
+        const task = actionTargetTaskItem();
         if (task)
             task.toggleClose();
 
     }
 
     function togglePinToAllDesktops() {
-        var task = actionTargetTaskItem();
+        const task = actionTargetTaskItem();
         if (task)
             task.togglePinToAllDesktops();
 
     }
 
     function toggleKeepAbove() {
-        var task = actionTargetTaskItem();
+        const task = actionTargetTaskItem();
         if (task)
             task.toggleKeepAbove();
 
@@ -289,25 +290,28 @@ Item {
             delegate: Item {
                 id: task
 
-                readonly property string title: display
-                readonly property string appId: AppId ? AppId : ""
-                readonly property string appName: AppName ? AppName : ""
+                required property int index
+                required property var model
+
+                readonly property string title: model.display ?? ""
+                readonly property string appId: model.AppId ? model.AppId : ""
+                readonly property string appName: model.AppName ? model.AppName : ""
                 readonly property bool isIgnored: plasmaTasksItem.isAppIgnored(appId, appName)
-                readonly property bool isMinimized: IsMinimized === true ? true : false
-                readonly property bool isMaximized: IsMaximized === true ? true : false
-                readonly property bool isActive: IsActive === true ? true : false
-                readonly property bool hasNoBorder: HasNoBorder === true
-                readonly property bool isOnAllDesktops: IsOnAllVirtualDesktops === true ? true : false
-                readonly property bool isKeepAbove: IsKeepAbove === true ? true : false
-                readonly property bool isClosable: IsClosable === true ? true : false
-                readonly property bool isMinimizable: IsMinimizable === true ? true : false
-                readonly property bool isMaximizable: IsMaximizable === true ? true : false
-                readonly property bool isVirtualDesktopsChangeable: IsVirtualDesktopsChangeable === true ? true : false
+                readonly property bool isMinimized: model.IsMinimized === true
+                readonly property bool isMaximized: model.IsMaximized === true
+                readonly property bool isActive: model.IsActive === true
+                readonly property bool hasNoBorder: model.HasNoBorder === true
+                readonly property bool isOnAllDesktops: model.IsOnAllVirtualDesktops === true
+                readonly property bool isKeepAbove: model.IsKeepAbove === true
+                readonly property bool isClosable: model.IsClosable === true
+                readonly property bool isMinimizable: model.IsMinimizable === true
+                readonly property bool isMaximizable: model.IsMaximizable === true
+                readonly property bool isVirtualDesktopsChangeable: model.IsVirtualDesktopsChangeable === true
                 readonly property double lastActivated: {
                     // WaylandTasksModel updates LastActivated internally without emitting
                     // LastActivated in dataChanged roles; re-query when active/stack changes.
-                    var deps = [isActive, stackingOrder, LastActivated];
-                    var la = index >= 0 ? tasksModel.data(modelIndex(), TaskManager.AbstractTasksModel.LastActivated) : deps[2];
+                    const deps = [isActive, stackingOrder, model.LastActivated];
+                    let la = index >= 0 ? tasksModel.data(modelIndex(), TaskManager.AbstractTasksModel.LastActivated) : deps[2];
                     if (la === undefined || la === null)
                         la = deps[2];
 
@@ -320,10 +324,10 @@ Item {
                     if (typeof la.getTime === "function")
                         return la.getTime();
 
-                    var n = Number(la);
+                    const n = Number(la);
                     return isNaN(n) ? 0 : n;
                 }
-                readonly property int stackingOrder: typeof StackingOrder === "number" ? StackingOrder : -1
+                readonly property int stackingOrder: typeof model.StackingOrder === "number" ? model.StackingOrder : -1
 
                 function modelIndex() {
                     return tasksModel.makeModelIndex(index);

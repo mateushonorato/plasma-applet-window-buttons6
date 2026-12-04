@@ -165,12 +165,22 @@ KCM.SimpleKCM {
                 itemWidth: 38
                 itemHeight: 38
                 buttonsStr: root.currentButtons
+                selectedScheme: root.selectedScheme
+                defaultSchemeFile: colorsModel.defaultSchemeFile()
+                currentPlugin: root.currentPlugin
+                plasmaTheme: plasmaThemeExtended
+                decorationBridge: bridgeItem.bridge
+                sharedDecoration: sharedDecorationItem
+                auroraeTheme: auroraeThemeEngine
                 orientation: ListView.Horizontal
                 color: !auroraeThemeEngine.isEnabled ? schemesBackgroundColor : auroraeThemeEngine.titleBackgroundColor
                 buttonSize: buttonSizeSpn.value
                 buttonsFirstMargin: lengthFirstSpn.value
                 buttonsLastMargin: lengthLastSpn.value
                 buttonsSpacing: spacingSpn.value
+                onButtonsOrderUpdated: function(buttons) {
+                    root.currentButtons = buttons;
+                }
             }
 
         }
@@ -268,7 +278,7 @@ KCM.SimpleKCM {
                     to: 24
                     onValueChanged: {
                         if (lockItem.locked) {
-                            var step = value - lastValue > 0 ? 1 : -1;
+                            const step = value - lastValue > 0 ? 1 : -1;
                             lastValue = value;
                             lengthLastSpn.value = lengthLastSpn.value + step;
                         }

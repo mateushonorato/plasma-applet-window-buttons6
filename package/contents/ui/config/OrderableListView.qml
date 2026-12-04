@@ -1,4 +1,3 @@
-import "../../code/tools.js" as ModelTools
 /*
 *  SPDX-FileCopyrightText: 2018 Michail Vourlakos <mvourlakos@gmail.com>
 *
@@ -6,11 +5,13 @@ import "../../code/tools.js" as ModelTools
 *
 *  SPDX-License-Identifier: GPL-2.0-or-later
 */
+pragma ComponentBehavior: Bound
+
+import "../../code/tools.js" as ModelTools
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.kde.appletdecoration 0.1 as AppletDecoration
-import org.kde.plasma.core 2.0 as PlasmaCore
+import org.kde.appletdecoration as AppletDecoration
 
 Rectangle {
     /*Rectangle{
@@ -30,19 +31,27 @@ Rectangle {
     property int buttonsLastMargin: 0
     property int buttonsSpacing: 0
     property string buttonsStr
+    property string selectedScheme: ""
+    property string defaultSchemeFile: ""
+    property string currentPlugin: ""
+    property var plasmaTheme: null
+    property var decorationBridge: null
+    property var sharedDecoration: null
+    property var auroraeTheme: null
     property var tasksPreparedArray: []
     readonly property int margin: 0
     readonly property double iconHeight: itemHeight * (buttonSize / 100) - margin * 2
     readonly property string appliedScheme: {
         if (selectedScheme === "_plasmatheme_")
-            return plasmaThemeExtended.colors.schemeFile;
+            return plasmaTheme ? plasmaTheme.colors.schemeFile : "";
         else if (selectedScheme === "kdeglobals")
-            return colorsModel.defaultSchemeFile();
+            return defaultSchemeFile;
         return selectedScheme;
     }
 
     signal coordinatesChanged()
     signal modelOrderChanged()
+    signal buttonsOrderUpdated(string buttons)
 
     function initButtons() {
         if (!buttonsRecreator.running)
@@ -51,18 +60,18 @@ Rectangle {
     }
 
     function initializeControlButtonsModel() {
-        if (!auroraeThemeEngine.isEnabled)
-            sharedDecorationItem.createDecoration();
+        if ((!auroraeTheme || !auroraeTheme.isEnabled) && sharedDecoration)
+            sharedDecoration.createDecoration();
 
-        var buttonsList = buttonsStr.split('|');
+        const buttonsList = buttonsStr.split('|');
         ModelTools.initializeControlButtonsModel(buttonsList, tasksPreparedArray, controlButtonsModel, false);
         listView.splitterIndex = ModelTools.indexOfSplitter(controlButtonsModel);
         coordinatesTimer.start();
     }
 
     function buttonsListStr() {
-        var str = "";
-        for (var i = 0; i < controlButtonsModel.count; ++i) {
+        let str = "";
+        for (let i = 0; i < controlButtonsModel.count; ++i) {
             str = str + String(controlButtonsModel.get(i).buttonType);
             if (i !== controlButtonsModel.count - 1)
                 str = str + "|";
@@ -72,7 +81,7 @@ Rectangle {
     }
 
     function triggerUpdateFromPlasma() {
-        if (plasmaThemeExtended.isActive)
+        if (plasmaTheme && plasmaTheme.isActive)
             listContent.initButtons();
 
     }
@@ -87,25 +96,18 @@ Rectangle {
     Layout.maximumHeight: Layout.maximumHeight
     width: listView.childrenRect.width + 2 * margin //(itemWidth+listView.spacing) * (orientation == ListView.Vertical ? 1 : controlButtonsModel.count) + 2 * margin
     height: listView.childrenRect.height + 2 * margin //(itemHeight+listView.spacing) * (orientation == ListView.Horizontal ? 1 : controlButtonsModel.count)
+    onCurrentPluginChanged: listContent.initButtons()
     Component.onCompleted: {
         initButtons();
         coordinatesChanged();
     }
 
     Connections {
-        function onCurrentPluginChanged() {
-            listContent.initButtons();
-        }
-
-        target: root
-    }
-
-    Connections {
         function onThemeChanged() {
-            triggerUpdateFromPlasma();
+            listContent.triggerUpdateFromPlasma();
         }
 
-        target: plasmaThemeExtended
+        target: listContent.plasmaTheme
     }
 
     ListModel {
@@ -125,7 +127,7 @@ Rectangle {
         height: itemHeight
         model: controlButtonsModel
         orientation: listContent.orientation
-        delegate: auroraeThemeEngine.isEnabled ? auroraeButtonComponent : pluginButtonComponent
+        delegate: (listContent.auroraeTheme && listContent.auroraeTheme.isEnabled) ? auroraeButtonComponent : pluginButtonComponent
         currentIndex: loc.initIndex
         onWidthChanged: coordinatesTimer.start()
 
@@ -172,7 +174,7 @@ Rectangle {
             if (containsPress && initIndex !== -1 && index !== -1 && index !== initIndex) {
                 controlButtonsModel.move(initIndex, index, 1);
                 initIndex = index;
-                root.currentButtons = buttonsListStr();
+                listContent.buttonsOrderUpdated(listContent.buttonsListStr());
                 listView.splitterIndex = ModelTools.indexOfSplitter(controlButtonsModel);
             }
         }
@@ -185,6 +187,10 @@ Rectangle {
         Rectangle {
             id: decorationButton
 
+            required property int index
+            required property var model
+
+            readonly property int itemButtonType: model.buttonType
             readonly property bool isVisibleButton: index >= 0 && index < listView.splitterIndex
             readonly property bool isFirstVisibleButton: index === 0 && listView.splitterIndex > 0
             readonly property bool isLastVisibleButton: index >= 0 && index === listView.splitterIndex - 1
@@ -192,8 +198,8 @@ Rectangle {
             property int leftMargin: 0
             property int rightMargin: 0
 
-            y: (itemHeight - iconHeight) / 2
-            width: isButtonSplitter && !loc.buttonIsDragged ? Math.min(listContent.iconHeight / 2, 6 + buttonsLastMargin) : listContent.iconHeight + leftMargin + rightMargin
+            y: (listContent.itemHeight - listContent.iconHeight) / 2
+            width: isButtonSplitter && !loc.buttonIsDragged ? Math.min(listContent.iconHeight / 2, 6 + listContent.buttonsLastMargin) : listContent.iconHeight + leftMargin + rightMargin
             height: listContent.iconHeight + 2 * listContent.margin
             color: {
                 if (listView.currentIndex === index) {
@@ -210,12 +216,12 @@ Rectangle {
                 property: "leftMargin"
                 value: {
                     if (loc.buttonIsDragged)
-                        return buttonsSpacing / 2;
+                        return listContent.buttonsSpacing / 2;
 
-                    if (isFirstVisibleButton)
-                        return buttonsFirstMargin;
-                    else if (isVisibleButton)
-                        return buttonsSpacing;
+                    if (decorationButton.isFirstVisibleButton)
+                        return listContent.buttonsFirstMargin;
+                    else if (decorationButton.isVisibleButton)
+                        return listContent.buttonsSpacing;
                     return listContent.margin;
                 }
             }
@@ -225,10 +231,10 @@ Rectangle {
                 property: "rightMargin"
                 value: {
                     if (loc.buttonIsDragged)
-                        return buttonsSpacing / 2;
+                        return listContent.buttonsSpacing / 2;
 
-                    if (isLastVisibleButton)
-                        return buttonsLastMargin;
+                    if (decorationButton.isLastVisibleButton)
+                        return listContent.buttonsLastMargin;
 
                     return listContent.margin;
                 }
@@ -238,24 +244,24 @@ Rectangle {
                 id: cButton
 
                 function updateCoordinates() {
-                    var translated = cButton.mapToItem(listView, 0, 0);
+                    const translated = cButton.mapToItem(listView, 0, 0);
                     cButton.localX = translated.x;
                     cButton.localY = translated.y;
                 }
 
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: parent.leftMargin
-                opacity: listView.splitterIndex !== -1 && listView.splitterIndex < index ? 0.4 : 1
-                width: isButtonSplitter ? parent.width : listContent.iconHeight
-                height: isButtonSplitter ? parent.height : listContent.iconHeight
-                bridge: bridgeItem.bridge
-                sharedDecoration: sharedDecorationItem
-                type: buttonType
+                anchors.leftMargin: decorationButton.leftMargin
+                opacity: listView.splitterIndex !== -1 && listView.splitterIndex < decorationButton.index ? 0.4 : 1
+                width: decorationButton.isButtonSplitter ? decorationButton.width : listContent.iconHeight
+                height: decorationButton.isButtonSplitter ? decorationButton.height : listContent.iconHeight
+                bridge: listContent.decorationBridge
+                sharedDecoration: listContent.sharedDecoration
+                type: decorationButton.itemButtonType
                 isOnAllDesktops: false
                 isMaximized: false
-                scheme: appliedScheme
-                visible: buttonType !== AppletDecoration.Types.Custom
+                scheme: listContent.appliedScheme
+                visible: decorationButton.itemButtonType !== AppletDecoration.Types.Custom
 
                 Connections {
                     function onCoordinatesChanged() {
@@ -268,13 +274,13 @@ Rectangle {
             }
 
             Rectangle {
-                height: parent.height - listContent.margin
+                height: decorationButton.height - listContent.margin
                 width: 4
                 border.width: 1
                 anchors.left: parent.left
                 color: systemPalette.highlight
                 border.color: systemPalette.highlight
-                visible: buttonType === AppletDecoration.Types.Custom
+                visible: decorationButton.itemButtonType === AppletDecoration.Types.Custom
                 opacity: 0.75
             }
 
@@ -304,6 +310,10 @@ Rectangle {
         Rectangle {
             id: auroraeButton
 
+            required property int index
+            required property var model
+
+            readonly property int itemButtonType: model.buttonType
             readonly property bool isVisibleButton: index >= 0 && index < listView.splitterIndex
             readonly property bool isFirstVisibleButton: index === 0 && listView.splitterIndex > 0
             readonly property bool isLastVisibleButton: index >= 0 && index === listView.splitterIndex - 1
@@ -311,8 +321,8 @@ Rectangle {
             property int leftMargin: 0
             property int rightMargin: 0
 
-            y: (itemHeight - iconHeight) / 2
-            width: isButtonSplitter && !loc.buttonIsDragged ? Math.min(listContent.iconHeight / 2, 6 + buttonsLastMargin) : auroraeThemeEngine.buttonRatio * listContent.iconHeight + leftMargin + rightMargin
+            y: (listContent.itemHeight - listContent.iconHeight) / 2
+            width: isButtonSplitter && !loc.buttonIsDragged ? Math.min(listContent.iconHeight / 2, 6 + listContent.buttonsLastMargin) : (listContent.auroraeTheme ? listContent.auroraeTheme.buttonRatio : 1.0) * listContent.iconHeight + leftMargin + rightMargin
             height: listContent.iconHeight + 2 * listContent.margin
             color: {
                 if (listView.currentIndex === index) {
@@ -329,12 +339,12 @@ Rectangle {
                 property: "leftMargin"
                 value: {
                     if (loc.buttonIsDragged)
-                        return buttonsSpacing / 2;
+                        return listContent.buttonsSpacing / 2;
 
-                    if (isFirstVisibleButton)
-                        return buttonsFirstMargin;
-                    else if (isVisibleButton)
-                        return buttonsSpacing;
+                    if (auroraeButton.isFirstVisibleButton)
+                        return listContent.buttonsFirstMargin;
+                    else if (auroraeButton.isVisibleButton)
+                        return listContent.buttonsSpacing;
                     return listContent.margin;
                 }
             }
@@ -344,10 +354,10 @@ Rectangle {
                 property: "rightMargin"
                 value: {
                     if (loc.buttonIsDragged)
-                        return buttonsSpacing / 2;
+                        return listContent.buttonsSpacing / 2;
 
-                    if (isLastVisibleButton)
-                        return buttonsLastMargin;
+                    if (auroraeButton.isLastVisibleButton)
+                        return listContent.buttonsLastMargin;
 
                     return listContent.margin;
                 }
@@ -356,25 +366,25 @@ Rectangle {
             AppletDecoration.AuroraeButton {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: parent.leftMargin
-                opacity: listView.splitterIndex !== -1 && listView.splitterIndex < index ? 0.4 : 1
-                width: auroraeThemeEngine.buttonRatio * height
+                anchors.leftMargin: auroraeButton.leftMargin
+                opacity: listView.splitterIndex !== -1 && listView.splitterIndex < auroraeButton.index ? 0.4 : 1
+                width: (listContent.auroraeTheme ? listContent.auroraeTheme.buttonRatio : 1.0) * height
                 height: listContent.iconHeight
                 isOnAllDesktops: false
                 isMaximized: false
-                buttonType: model.buttonType
-                auroraeTheme: auroraeThemeEngine
-                visible: buttonType !== AppletDecoration.Types.Custom
+                buttonType: auroraeButton.itemButtonType
+                auroraeTheme: listContent.auroraeTheme
+                visible: auroraeButton.itemButtonType !== AppletDecoration.Types.Custom
             }
 
             Rectangle {
                 anchors.left: parent.left
-                height: parent.height
+                height: auroraeButton.height
                 width: 4
                 border.width: 1
                 color: systemPalette.highlight
                 border.color: systemPalette.highlight
-                visible: buttonType === AppletDecoration.Types.Custom
+                visible: auroraeButton.itemButtonType === AppletDecoration.Types.Custom
                 opacity: 0.75
             }
 
@@ -406,7 +416,7 @@ Rectangle {
 
         interval: 200
         onTriggered: {
-            initializeControlButtonsModel();
+            listContent.initializeControlButtonsModel();
         }
     }
 

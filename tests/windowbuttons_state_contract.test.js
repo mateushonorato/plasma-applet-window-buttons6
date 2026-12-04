@@ -94,7 +94,7 @@ assert.match(
 
 assert.match(
   tasksQml,
-  /readonly property int stackingOrder:\s*typeof StackingOrder === "number"\s*\?\s*StackingOrder\s*:\s*-1/,
+  /readonly property int stackingOrder:\s*typeof (?:model\.)?StackingOrder === "number"\s*\?\s*(?:model\.)?StackingOrder\s*:\s*-1/,
   'task delegates must preserve stackingOrder 0 and fall back invalid stackingOrder to -1'
 );
 
@@ -112,7 +112,7 @@ assert.match(
 
 assert.match(
   tasksQml,
-  /readonly property bool hasNoBorder:\s*HasNoBorder === true/,
+  /readonly property bool hasNoBorder:\s*(?:model\.)?HasNoBorder === true/,
   'task delegates must expose Plasma 6.4 HasNoBorder role as hasNoBorder boolean'
 );
 

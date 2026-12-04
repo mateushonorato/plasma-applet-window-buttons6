@@ -6,6 +6,7 @@
 *
 *  SPDX-License-Identifier: GPL-2.0-or-later
 */
+pragma ComponentBehavior: Bound
 
 import "../code/tools.js" as ModelTools
 import QtQuick
@@ -132,15 +133,15 @@ PlasmoidItem {
         if (!auroraeThemeEngine.isEnabled)
             sharedDecorationItem.createDecoration();
 
-        var buttonsList = buttonsStr.split('|');
+        const buttonsList = buttonsStr.split('|');
         ModelTools.initializeControlButtonsModel(buttonsList, tasksPreparedArray, controlButtonsModel, true);
     }
 
     function discoverButtons() {
-        var hasMax = false;
-        var hasPin = false;
-        var hasKeepAbove = false;
-        for (var i = 0; i < tasksPreparedArray.length; ++i) {
+        let hasMax = false;
+        let hasPin = false;
+        let hasKeepAbove = false;
+        for (let i = 0; i < tasksPreparedArray.length; ++i) {
             if (tasksPreparedArray[i].buttonType === AppletDecoration.Types.Maximize)
                 hasMax = true;
             else if (tasksPreparedArray[i].buttonType === AppletDecoration.Types.OnAllDesktops)
@@ -346,16 +347,19 @@ PlasmoidItem {
         AppletDecoration.Button {
             id: cButton
 
-            readonly property bool isVisible: root.isButtonVisible(buttonType)
+            required property int index
+            required property var model
+
+            readonly property bool isVisible: root.isButtonVisible(model.buttonType)
             readonly property int firstPadding: root.firstButtonPadding(index)
             readonly property int lastPadding: root.lastButtonPadding(index)
 
-            width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + padding.left + padding.right : buttonsArea.buttonThickness + 2 * thickPadding
-            height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * thickPadding : buttonsArea.buttonThickness + padding.top + padding.bottom
+            width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + padding.left + padding.right : buttonsArea.buttonThickness + 2 * root.thickPadding
+            height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * root.thickPadding : buttonsArea.buttonThickness + padding.top + padding.bottom
             bridge: bridgeItem.bridge
             sharedDecoration: sharedDecorationItem
             scheme: root.currentScheme
-            type: buttonType
+            type: model.buttonType
             isActive: root.isButtonActive
             isOnAllDesktops: root.isLastActiveWindowPinned
             isMaximized: root.isLastActiveWindowMaximized
@@ -366,14 +370,14 @@ PlasmoidItem {
             opacity: isVisible ? (root.dimsInactiveWindowActions ? root.inactiveDimOpacity : 1) : 0
             visible: (isVisible && !root.isEmptySpaceEnabled) || root.isEmptySpaceEnabled
             onClicked: {
-                root.performActiveWindowAction(windowOperation);
+                root.performActiveWindowAction(cButton.model.windowOperation);
             }
 
             padding {
-                left: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? firstPadding : thickPadding
-                right: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? lastPadding : thickPadding
-                top: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? thickPadding : firstPadding
-                bottom: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? thickPadding : lastPadding
+                left: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? cButton.firstPadding : root.thickPadding
+                right: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? cButton.lastPadding : root.thickPadding
+                top: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? root.thickPadding : cButton.firstPadding
+                bottom: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? root.thickPadding : cButton.lastPadding
             }
 
         }
@@ -386,16 +390,19 @@ PlasmoidItem {
         AppletDecoration.AuroraeButton {
             id: aButton
 
+            required property int index
+            required property var model
+
             readonly property int firstPadding: root.firstButtonPadding(index)
             readonly property int lastPadding: root.lastButtonPadding(index)
-            readonly property bool isVisible: root.isButtonVisible(buttonType)
+            readonly property bool isVisible: root.isButtonVisible(model.buttonType)
 
-            width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? (auroraeTheme ? auroraeTheme.buttonRatio : 1.0) * buttonsArea.buttonThickness + leftPadding + rightPadding : buttonsArea.buttonThickness + 2 * thickPadding
-            height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * thickPadding : buttonsArea.buttonThickness + topPadding + bottomPadding
-            leftPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? firstPadding : thickPadding
-            rightPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? lastPadding : thickPadding
-            topPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? thickPadding : firstPadding
-            bottomPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? thickPadding : lastPadding
+            width: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? (auroraeTheme ? auroraeTheme.buttonRatio : 1.0) * buttonsArea.buttonThickness + leftPadding + rightPadding : buttonsArea.buttonThickness + 2 * root.thickPadding
+            height: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? buttonsArea.buttonThickness + 2 * root.thickPadding : buttonsArea.buttonThickness + topPadding + bottomPadding
+            leftPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? firstPadding : root.thickPadding
+            rightPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? lastPadding : root.thickPadding
+            topPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? root.thickPadding : firstPadding
+            bottomPadding: plasmoid.formFactor === PlasmaCore.Types.Horizontal ? root.thickPadding : lastPadding
             isActive: root.isButtonActive
             isOnAllDesktops: root.isLastActiveWindowPinned
             isMaximized: root.isLastActiveWindowMaximized
@@ -408,7 +415,7 @@ PlasmoidItem {
             opacity: isVisible ? (root.dimsInactiveWindowActions ? root.inactiveDimOpacity : 1) : 0
             visible: (isVisible && !root.isEmptySpaceEnabled) || root.isEmptySpaceEnabled
             onClicked: {
-                root.performActiveWindowAction(windowOperation);
+                root.performActiveWindowAction(aButton.model.windowOperation);
             }
         }
 
