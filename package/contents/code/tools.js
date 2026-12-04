@@ -40,9 +40,10 @@ function addButton(preparedArray, buttonType) {
     }
 }
 
+// deno-lint-ignore no-unused-vars -- QML library entry point
 function indexOfSplitter(listModel) {
-    for (var i = 0; i < listModel.count; ++i) {
-        var item = listModel.get(i);
+    for (let i = 0; i < listModel.count; ++i) {
+        const item = listModel.get(i);
 
         if (item.buttonType === AppletDecoration.Types.Custom) {
             return i;
@@ -52,22 +53,23 @@ function indexOfSplitter(listModel) {
     return -1;
 }
 
+// deno-lint-ignore no-unused-vars -- QML library entry point
 function initializeControlButtonsModel(buttons, toArray, toListModel, stopOnSeparator) {
     toArray.length = 0;
 
-    for (var i = 0; i < buttons.length; ++i) {
-        var type = Number(buttons[i]);
+    for (let i = 0; i < buttons.length; ++i) {
+        const type = Number(buttons[i]);
 
         if (type === AppletDecoration.Types.Custom && stopOnSeparator) {
             break;
         }
 
-        addButton(toArray, Number(buttons[i]));
+        addButton(toArray, type);
     }
 
-    toListModel.clear()
+    toListModel.clear();
 
-    for (var i = 0; i < toArray.length; ++i) {
+    for (let i = 0; i < toArray.length; ++i) {
         toListModel.append(toArray[i]);
     }
 }

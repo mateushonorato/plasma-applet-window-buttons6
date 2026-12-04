@@ -227,7 +227,7 @@ assert.doesNotMatch(
 
 // Shared root.isButtonActive and both button delegates (Breeze pluginButton and AuroraeButton)
 // must guard their isActive state using perScreenLocalContext to prevent theme color glitches.
-const isButtonActiveMatch = mainQml.match(/readonly property bool isButtonActive:\s*\{([\s\S]*?)\n    \}/);
+const isButtonActiveMatch = mainQml.match(/readonly property bool isButtonActive:\s*\{([\s\S]*?)\n {4}\}/);
 assert.ok(isButtonActiveMatch, 'main.qml must define readonly property bool isButtonActive block');
 const isButtonActiveExpr = isButtonActiveMatch[1];
 assert.match(
@@ -481,7 +481,7 @@ function isIgnoredApp(ignoredList, appId, appName) {
         const regex = new RegExp(pattern.slice(1, -1), 'i');
         if (regex.test(id) || regex.test(name))
           return true;
-      } catch (e) {
+      } catch (_e) {
         // Malformed regex should fail gracefully without throwing
       }
       continue;
