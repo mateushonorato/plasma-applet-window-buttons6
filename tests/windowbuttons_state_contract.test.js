@@ -219,6 +219,12 @@ assert.match(
   'all dynamic visibility modes must hide unless the represented target is borderless'
 );
 
+assert.doesNotMatch(
+  mainQml,
+  /\bmaximizedWindowVisibility\b/,
+  'main.qml must not keep unused maximizedWindowVisibility property'
+);
+
 // Both button delegates (Breeze pluginButton and AuroraeButton) must guard
 // their isActive state using perScreenLocalContext to prevent theme color glitches.
 const isActiveMatches = mainQml.match(/isActive:\s*\{[^}]*perScreenLocalContext[^}]*\}/g);
@@ -718,15 +724,12 @@ function simulateWindowState(tasks, visibility, alwaysVisible = false, perScreen
   const activeTask = tasks.find(task => task.isActive && !task.isIgnored) || null;
   const existsWindowActive = !!activeTask || (perScreenActive && !!target && !rawActive);
   const existsWindowShown = !!bestTask(tasks, task => !task.isIgnored);
-  const existsMaximizedWindow = !!bestTask(tasks, task => task.isMaximized && !task.isIgnored);
   const isBorderless = target ? target.hasNoBorder : false;
 
   let mustHide = false;
   if (alwaysVisible) {
     mustHide = false;
   } else if (visibility === 'ActiveWindow' && !existsWindowActive) {
-    mustHide = true;
-  } else if ((visibility === 'MaximizedWindowExists' || visibility === 'ActiveMaximizedWindow') && !existsMaximizedWindow) {
     mustHide = true;
   } else if (!target || !existsWindowShown || !isBorderless) {
     mustHide = true;
@@ -790,7 +793,11 @@ const konsoleMaximizedIgnored = {
   assert.equal(sActive.mustHide, false); assert.equal(sActive.target.id, 'alacritty');
 
   const sMax = simulateWindowState(tasks, 'MaximizedWindowExists');
-  assert.equal(sMax.mustHide, true, 'MaximizedWindowExists hides when no maximized window exists');
+  assert.equal(sMax.mustHide, false, 'MaximizedWindowExists follows HasNoBorder dynamically for borderless floating windows');
+  assert.equal(sMax.target.id, 'alacritty');
+
+  const sTitledFloating = simulateWindowState([{ ...alacrittyFloating, hasNoBorder: false }], 'MaximizedWindowExists');
+  assert.equal(sTitledFloating.mustHide, true, 'MaximizedWindowExists hides when no borderless window target exists');
 
   const sShown = simulateWindowState(tasks, 'ShownWindowExists');
   assert.equal(sShown.mustHide, false); assert.equal(sShown.target.id, 'alacritty');

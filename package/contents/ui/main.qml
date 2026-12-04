@@ -20,7 +20,6 @@ PlasmoidItem {
     property int animatedMinimumWidth: minimumWidth
     property int animatedMinimumHeight: minimumHeight
     property int screen: plasmoid.containment.screen
-    readonly property bool maximizedWindowVisibility: visibility === AppletDecoration.Types.ActiveMaximizedWindow || visibility === AppletDecoration.Types.MaximizedWindowExists
     readonly property bool inEditMode: plasmoid.userConfiguring || plasmoid.containment.corona.editMode
     readonly property bool mustHide: {
         if (visibility === AppletDecoration.Types.AlwaysVisible || inEditMode)

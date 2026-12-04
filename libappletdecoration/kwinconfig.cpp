@@ -18,7 +18,7 @@ KWinConfig::KWinConfig(QObject *parent) : QObject(parent) , config(QStandardPath
 
 bool KWinConfig::borderlessMaximizedWindows() const
 {
-    return group.exists() && group.hasKey(QStringLiteral("BorderlessMaximizedWindows")) && group.readEntry(QStringLiteral("BorderlessMaximizedWindows")) == QString("true");
+    return group.readEntry(QStringLiteral("BorderlessMaximizedWindows"), false);
 }
 
 void KWinConfig::setBorderlessMaximizedWindows(bool isEnabled)

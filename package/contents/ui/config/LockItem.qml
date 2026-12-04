@@ -15,7 +15,7 @@ Item {
     id: main
 
     property bool locked: true
-    readonly property int verticalSubHeight: height - (button.height / 2)
+    readonly property int verticalSubHeight: Math.max(0, height - (button.height / 2))
 
     SystemPalette {
         id: palette
